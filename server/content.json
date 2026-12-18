@@ -212,7 +212,7 @@
           "id": "pozdrav-jmeno",
           "level": 1,
           "title": "Pozdrav podle jména",
-          "text": "Zeptej se na jméno a odpověz `Ahoj Pepo, vítej!`.",
+          "text": "Zeptej se na jméno a pozdrav s ním. Pro jméno Pepa vypiš `Ahoj Pepa, vítej!`.",
           "hint": "Použij `input` a f-string.",
           "solution": "jmeno = input(\"Jak se jmenuješ? \")\nprint(f\"Ahoj {jmeno}, vítej!\")",
           "check": {
@@ -977,7 +977,7 @@
           "level": 3,
           "title": "Pyramida",
           "text": "Zeptej se na výšku a nakresli pyramidu z hvězdiček.",
-          "hint": "Na řádku `i` je `i` hvězdiček: `\"*\" * i`. Mezery před nimi: `\" \" * (vyska - i)`.",
+          "hint": "Na řádku `i` je `2 * i - 1` hvězdiček (1, 3, 5…): `\"*\" * (2 * i - 1)`. Mezery před nimi: `\" \" * (vyska - i)`.",
           "solution": "vyska = int(input(\"Výška: \"))\nfor i in range(1, vyska + 1):\n    print(\" \" * (vyska - i) + \"*\" * (2 * i - 1))",
           "check": {
             "code": [
@@ -1041,6 +1041,380 @@
         "pitfalls": [
           "Odsazení: `print` mimo cyklus se provede jen jednou.",
           "Proměnná pro součet uvnitř cyklu se pokaždé vynuluje."
+        ]
+      }
+    },
+    {
+      "id": "cykly-podminky",
+      "title": "Cykly a podmínky",
+      "summary": "Cyklus projde čísla nebo odpovědi a podmínka u každé rozhodne, co dál.",
+      "atoms": [
+        {
+          "id": "if-v-cyklu",
+          "title": "if uvnitř cyklu",
+          "text": "Cyklus vezme jedno číslo po druhém a podmínka u každého rozhodne, co s ním. `if` je odsazený o 4 mezery víc než `for`.",
+          "code": "for i in range(1, 11):\n    if i % 2 == 0:\n        print(i, \"je sudé\")\n    else:\n        print(i, \"je liché\")",
+          "task": "Uprav program, aby vypsal jen čísla dělitelná třemi."
+        },
+        {
+          "id": "pocitadlo",
+          "title": "Počítadlo",
+          "text": "Proměnná, která si pamatuje, kolikrát se něco stalo. Nastav ji na 0 před cyklem a v podmínce přičti 1.",
+          "code": "pocet = 0\nfor i in range(1, 21):\n    if i % 5 == 0:\n        pocet += 1\nprint(\"Násobků pěti:\", pocet)",
+          "task": "Spočítej, kolik čísel od 1 do 100 končí sedmičkou (`i % 10 == 7`)."
+        },
+        {
+          "id": "do-konce",
+          "title": "while až do slova konec",
+          "text": "Když nevíš, kolikrát se budeš ptát, použij `while True` a cyklus ukonči `break`, až uživatel napíše domluvené slovo.",
+          "code": "soucet = 0\nwhile True:\n    text = input(\"Číslo (konec): \")\n    if text == \"konec\":\n        break\n    soucet += int(text)\nprint(\"Součet:\", soucet)",
+          "task": "Na konci vypiš i to, kolik čísel uživatel zadal."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "suda-20",
+          "level": 1,
+          "title": "Sudá do dvaceti",
+          "text": "Vypiš pod sebe sudá čísla od 1 do 20. Použij `for` a `if`.",
+          "hint": "Číslo je sudé, když `i % 2 == 0`.",
+          "solution": "for i in range(1, 21):\n    if i % 2 == 0:\n        print(i)",
+          "check": {
+            "code": [
+              "for",
+              "if"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "2",
+                  "20"
+                ],
+                "not": [
+                  "19",
+                  "11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "znamenko",
+          "level": 1,
+          "title": "Kladné, nebo záporné",
+          "text": "Zeptej se pětkrát na číslo. U každého vypiš `kladné`, `záporné` nebo `nula`.",
+          "hint": "`for i in range(5):` a uvnitř `if`, `elif` a `else`. Číslo převeď přes `int()`.",
+          "solution": "for i in range(5):\n    cislo = int(input(\"Číslo: \"))\n    if cislo > 0:\n        print(\"kladné\")\n    elif cislo < 0:\n        print(\"záporné\")\n    else:\n        print(\"nula\")",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "3",
+                  "-1",
+                  "0",
+                  "5",
+                  "-2"
+                ],
+                "has": [
+                  "kladné",
+                  "záporné",
+                  "nula"
+                ],
+                "minLines": 5
+              }
+            ]
+          }
+        },
+        {
+          "id": "petky",
+          "level": 2,
+          "title": "Počítadlo pětek",
+          "text": "Zeptej se na 6 známek. Na konci vypiš, kolik bylo pětek, třeba `Pětek: 2`.",
+          "hint": "Před cyklem `pocet = 0`. V cyklu `if znamka == 5:` a pak `pocet += 1`. Výsledek vypiš až za cyklem, bez odsazení.",
+          "solution": "pocet = 0\nfor i in range(6):\n    znamka = int(input(\"Známka: \"))\n    if znamka == 5:\n        pocet += 1\nprint(\"Pětek:\", pocet)",
+          "check": {
+            "code": [
+              "for",
+              "if"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "1",
+                  "5",
+                  "3",
+                  "5",
+                  "2",
+                  "5"
+                ],
+                "has": [
+                  "pětek: 3"
+                ]
+              },
+              {
+                "in": [
+                  "1",
+                  "1",
+                  "2",
+                  "1",
+                  "3",
+                  "1"
+                ],
+                "has": [
+                  "pětek: 0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bum",
+          "level": 2,
+          "title": "Bum",
+          "text": "Vypiš čísla od 1 do 20, ale místo každého násobku tří napiš `Bum`.",
+          "hint": "Násobek tří: `i % 3 == 0`. Když platí, vypiš `Bum`, jinak (`else`) vypiš číslo.",
+          "solution": "for i in range(1, 21):\n    if i % 3 == 0:\n        print(\"Bum\")\n    else:\n        print(i)",
+          "check": {
+            "code": [
+              "for",
+              "if"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "bum",
+                  "19",
+                  "20"
+                ],
+                "not": [
+                  "12",
+                  "15",
+                  "18"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "teplota",
+          "level": 3,
+          "title": "Hlídač teploty",
+          "text": "Zadávej teploty, dokud uživatel nenapíše `konec`. Pak vypiš nejvyšší, třeba `Nejvyšší: 25`.",
+          "hint": "Před cyklem `nejvyssi = -1000`. V cyklu: když je teplota větší než `nejvyssi`, ulož ji do `nejvyssi`. Text `konec` testuj dřív, než ho převedeš na číslo.",
+          "solution": "nejvyssi = -1000\nwhile True:\n    text = input(\"Teplota: \")\n    if text == \"konec\":\n        break\n    teplota = int(text)\n    if teplota > nejvyssi:\n        nejvyssi = teplota\nprint(\"Nejvyšší:\", nejvyssi)",
+          "check": {
+            "code": [
+              "while"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "12",
+                  "25",
+                  "8",
+                  "konec"
+                ],
+                "has": [
+                  "nejvyšší: 25"
+                ]
+              },
+              {
+                "in": [
+                  "-3",
+                  "-1",
+                  "-7",
+                  "konec"
+                ],
+                "has": [
+                  "nejvyšší: -1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "heslo-3",
+          "level": 3,
+          "title": "Heslo na tři pokusy",
+          "text": "Heslo je `python`. Uživatel má tři pokusy. Když se trefí, vypiš `Vítej` a skonči. Po třech špatných vypiš `Zamčeno`.",
+          "hint": "Počítadlo `pokusy = 0` a `while pokusy < 3:`. Při správném hesle `print(\"Vítej\")` a `break`. Za cyklem: `if pokusy == 3:` vypiš `Zamčeno`.",
+          "solution": "pokusy = 0\nwhile pokusy < 3:\n    heslo = input(\"Heslo: \")\n    if heslo == \"python\":\n        print(\"Vítej\")\n        break\n    pokusy += 1\nif pokusy == 3:\n    print(\"Zamčeno\")",
+          "check": {
+            "code": [
+              "while"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "ahoj",
+                  "python"
+                ],
+                "has": [
+                  "vítej"
+                ],
+                "not": [
+                  "zamčeno"
+                ]
+              },
+              {
+                "in": [
+                  "a",
+                  "b",
+                  "c"
+                ],
+                "has": [
+                  "zamčeno"
+                ],
+                "not": [
+                  "vítej"
+                ]
+              },
+              {
+                "in": [
+                  "a",
+                  "b",
+                  "python"
+                ],
+                "has": [
+                  "vítej"
+                ],
+                "not": [
+                  "zamčeno"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bum-bac",
+          "level": 4,
+          "title": "Bum Bác",
+          "text": "Vypiš čísla od 1 do 30. Místo násobku tří napiš `Bum`, místo násobku pěti `Bác` a místo násobku obou `BumBác`.",
+          "hint": "Pořadí podmínek je důležité. Nejdřív `if i % 3 == 0 and i % 5 == 0:` (BumBác), pak `elif` pro 3, `elif` pro 5 a nakonec `else` s číslem.",
+          "solution": "for i in range(1, 31):\n    if i % 3 == 0 and i % 5 == 0:\n        print(\"BumBác\")\n    elif i % 3 == 0:\n        print(\"Bum\")\n    elif i % 5 == 0:\n        print(\"Bác\")\n    else:\n        print(i)",
+          "check": {
+            "code": [
+              "for",
+              "if"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "bumbác",
+                  "bum",
+                  "bác",
+                  "29"
+                ],
+                "not": [
+                  "15",
+                  "30",
+                  "12",
+                  "10"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "prvocislo",
+          "level": 4,
+          "title": "Prvočíslo",
+          "text": "Zeptej se na číslo větší než 1. Zjisti, jestli je prvočíslo (dělí se jen jedničkou a samo sebou). Vypiš `je prvočíslo` nebo `není prvočíslo`.",
+          "hint": "Zkus všechny dělitele od 2 do čísla bez něj: `for d in range(2, cislo):`. Když `cislo % d == 0`, přičti 1 k počítadlu `delitelu`. Za cyklem: když je `delitelu == 0`, je to prvočíslo.",
+          "solution": "cislo = int(input(\"Číslo: \"))\ndelitelu = 0\nfor d in range(2, cislo):\n    if cislo % d == 0:\n        delitelu += 1\nif delitelu == 0:\n    print(\"je prvočíslo\")\nelse:\n    print(\"není prvočíslo\")",
+          "check": {
+            "code": [
+              "for",
+              "if"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "7"
+                ],
+                "has": [
+                  "je prvočíslo"
+                ],
+                "not": [
+                  "není"
+                ]
+              },
+              {
+                "in": [
+                  "12"
+                ],
+                "has": [
+                  "není prvočíslo"
+                ]
+              },
+              {
+                "in": [
+                  "2"
+                ],
+                "has": [
+                  "je prvočíslo"
+                ],
+                "not": [
+                  "není"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák spojí cyklus s podmínkou: projde čísla nebo odpovědi a u každé rozhodne. Umí počítadlo a hledání největšího.",
+        "flow": [
+          [
+            5,
+            "Rozcvička: kolik sudých čísel je mezi 1 a 10? Jak bys to řekl počítači?"
+          ],
+          [
+            10,
+            "`if` uvnitř `for`, odsazení o úroveň víc."
+          ],
+          [
+            10,
+            "Počítadlo: nula před cyklem, `+= 1` v podmínce, výpis za cyklem."
+          ],
+          [
+            10,
+            "`while True` a `break` na slovo konec, hledání největšího."
+          ],
+          [
+            45,
+            "Úkoly podle úrovní: každý začne Lehkým, rychlíci pokračují k Expertu."
+          ],
+          [
+            10,
+            "Společně projít Bum Bác: proč musí být podmínka na oba násobky první."
+          ]
+        ],
+        "points": [
+          "Co je v cyklu, je odsazené. Co je za cyklem, už ne.",
+          "Počítadlo se nastavuje před cyklem, jinak se pokaždé vynuluje.",
+          "U `while True` musí být `break`, jinak cyklus nikdy neskončí."
+        ],
+        "ask": [
+          {
+            "q": "Proč u Bum Bác musí být podmínka na oba násobky první?",
+            "a": "Číslo 15 je násobek tří, takže by ho zachytila už podmínka na Bum a k BumBác by se nedostalo."
+          },
+          {
+            "q": "Proč `pocet = 0` nepatří do cyklu?",
+            "a": "V každém kole by se počítadlo vynulovalo a na konci by bylo nejvýš 1."
+          }
+        ],
+        "pitfalls": [
+          "`print` výsledku odsazený v cyklu vypíše mezivýsledek v každém kole.",
+          "`int(input())` u slova `konec` spadne. Nejdřív testovat text, pak převádět.",
+          "`=` místo `==` v podmínce je SyntaxError."
         ]
       }
     },
@@ -2397,6 +2771,153 @@
                 "Vypíše 3"
               ],
               "answer": 2,
+              "time": 30
+            }
+          ]
+        },
+        {
+          "id": "opakovani-2",
+          "title": "Opakování 2",
+          "summary": "Cykly while a for, range, break a podmínky v cyklu.",
+          "questions": [
+            {
+              "q": "Co program vypíše?",
+              "code": "soucet = 0\nfor i in range(1, 5):\n    soucet += i\nprint(soucet)",
+              "options": [
+                "10",
+                "15",
+                "4",
+                "5"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Kolikrát proběhne cyklus `for i in range(5)`?",
+              "options": [
+                "4krát",
+                "5krát",
+                "6krát",
+                "Pořád dokola"
+              ],
+              "answer": 1,
+              "time": 20
+            },
+            {
+              "q": "Která čísla dá `range(2, 6)`?",
+              "options": [
+                "2, 3, 4, 5",
+                "2, 3, 4, 5, 6",
+                "3, 4, 5",
+                "Jen 2 a 6"
+              ],
+              "answer": 0,
+              "time": 20
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "n = 10\nwhile n > 3:\n    n -= 3\nprint(n)",
+              "options": [
+                "1",
+                "4",
+                "3",
+                "0"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Kdy skončí cyklus `while True`?",
+              "options": [
+                "Až narazí na break",
+                "Po deseti kolech",
+                "Nikdy, ani s break",
+                "Až dojde paměť"
+              ],
+              "answer": 0,
+              "time": 20
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "pocet = 0\nfor i in range(1, 11):\n    if i % 2 == 0:\n        pocet += 1\nprint(pocet)",
+              "options": [
+                "5",
+                "10",
+                "4",
+                "6"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Kolikrát program vypíše Ahoj?",
+              "code": "for i in range(3):\n    print(\"Ahoj\")",
+              "options": [
+                "3krát",
+                "2krát",
+                "4krát",
+                "Ani jednou"
+              ],
+              "answer": 0,
+              "time": 20
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "x = 0\nwhile x < 20:\n    x += 5\nprint(x)",
+              "options": [
+                "20",
+                "15",
+                "25",
+                "5"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Co se stane, když ve `while` zapomeneš zvětšit počítadlo?",
+              "options": [
+                "Cyklus nikdy neskončí",
+                "Python ho zvětší sám",
+                "Program hned spadne",
+                "Cyklus proběhne jednou"
+              ],
+              "answer": 0,
+              "time": 20
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "for i in range(1, 6):\n    if i == 3:\n        break\nprint(i)",
+              "options": [
+                "3",
+                "2",
+                "5",
+                "6"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Proč je `soucet = 0` před cyklem, a ne v něm?",
+              "code": "soucet = 0\nfor i in range(1, 4):\n    soucet += i\nprint(soucet)",
+              "options": [
+                "V cyklu by se pokaždé vynuloval",
+                "Před cyklem je to rychlejší",
+                "Python to jinak nedovolí",
+                "Kvůli odsazení"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "cislo = 7\nif cislo % 2 == 0:\n    print(\"sudé\")\nelse:\n    print(\"liché\")",
+              "options": [
+                "liché",
+                "sudé",
+                "7",
+                "Nic"
+              ],
+              "answer": 0,
               "time": 30
             }
           ]
