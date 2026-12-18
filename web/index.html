@@ -225,6 +225,17 @@ kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong)
 .ex .solution > summary { color: var(--warn); }
 .nav .count { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .nav .count.full { color: var(--ok); }
+.nav .count.flash { animation: flash .5s var(--ease) 2; }
+@keyframes flash { 50% { transform: scale(1.35); } }
+.cont { display: grid; justify-items: start; gap: 2px; width: 100%; margin: 0 0 20px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 500 14px/1.4 var(--font); text-align: left; cursor: pointer; }
+.cont:hover { border-color: var(--line-strong); }
+.cont small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.cont[hidden] { display: none; }
+.prog thead th { white-space: normal; min-width: 72px; max-width: 96px; line-height: 1.3; }
+.prog thead th b { font-size: 13px; }
+.prog td { color: var(--muted); font-variant-numeric: tabular-nums; padding: 10px 6px; }
+.prog td.full { color: var(--ok); font-weight: 600; }
+.prog .who { min-width: 140px; font-weight: 500; }
 
 /* ---------- poznámky učitele ---------- */
 .notes { position: fixed; z-index: 25; top: 56px; right: 0; bottom: 0; width: min(420px, 100vw); overflow-y: auto; background: var(--raised); border-left: 1px solid var(--line); box-shadow: var(--shadow); padding: 24px 24px max(32px, env(safe-area-inset-bottom)); transform: translateX(102%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; font-size: 15.5px; }
@@ -646,6 +657,7 @@ form .seg { margin: 0; }
 
 <div class="shell">
   <nav class="side" id="side" aria-label="Sekce">
+    <button class="cont" id="cont" hidden></button>
     <h2>Sekce</h2>
     <ul class="nav" id="nav"></ul>
     <div class="side-foot">
@@ -681,7 +693,7 @@ form .seg { margin: 0; }
     <span>Úkol: <b id="task-title"></b></span>
     <em class="save-err" id="task-save" hidden>Neuloženo, zkouším znovu</em>
     <span class="done-mark" id="task-done" hidden><svg aria-hidden="true"><use href="#i-check"/></svg>Splněno</span>
-    <button class="btn btn-primary" id="verify"><svg aria-hidden="true"><use href="#i-check"/></svg>Ověřit</button>
+    <button class="btn btn-primary" id="verify" title="Ctrl+Shift+Enter"><svg aria-hidden="true"><use href="#i-check"/></svg>Ověřit</button>
   </div>
   <details class="task-info" id="task-info" hidden><summary><span id="task-line"></span></summary>
     <p id="task-text"></p>
@@ -870,6 +882,7 @@ async function load() {
     if (was !== student) accountChanged();
     else if (current === "zebricek") renderBoard();
     else if (current === "dochazka") renderAttendance();
+    else if (current === "postup") renderProgress();
   }
   for (const q of data.topics.flatMap((t) => t.quizzes || [])) {
     const was = liveBefore.get(q.id);
@@ -907,11 +920,12 @@ function defaultTopic() {
 function route(freshIds = [], force = false) {
   if (!data) return;
   const page = decodeURIComponent(location.hash.slice(1));
-  if (page === "zebricek" || (page === "dochazka" && data.admin)) {
+  const pages = { zebricek: renderBoard, ...(data.admin && { dochazka: renderAttendance, postup: renderProgress }) };
+  if (pages[page]) {
     const changed = current !== page;
     current = page;
     renderNav(freshIds);
-    if (changed || force) { page === "zebricek" ? renderBoard() : renderAttendance(); renderNotes(); window.scrollTo({ top: 0 }); }
+    if (changed || force) { pages[page](); renderNotes(); window.scrollTo({ top: 0 }); }
     return;
   }
   const h = decodeURIComponent(location.hash.slice(1));
@@ -945,7 +959,12 @@ function renderNav(freshIds) {
   $("nav").innerHTML = data.topics.filter((t) => !t.quiz).map(item).join("")
     + quizzes.map((t, k) => item(t).replace("<li class=\"", k ? "<li class=\"" : "<li class=\"nav-board ")).join("")
     + `<li class="${quizzes.length ? "" : "nav-board"}"><a href="#zebricek" ${current === "zebricek" ? 'aria-current="page"' : ""}><span class="ico">${icon("trophy")}</span>Žebříček</a></li>`
-    + (data.admin ? `<li><a href="#dochazka" ${current === "dochazka" ? 'aria-current="page"' : ""}><span class="ico">${icon("cal")}</span>Docházka</a></li>` : "");
+    + (data.admin ? `<li><a href="#dochazka" ${current === "dochazka" ? 'aria-current="page"' : ""}><span class="ico">${icon("cal")}</span>Docházka</a></li>
+      <li><a href="#postup" ${current === "postup" ? 'aria-current="page"' : ""}><span class="ico">${icon("done")}</span>Postup</a></li>` : "");
+  // Žák: rovnou k prvnímu nesplněnému úkolu v odemčených sekcích.
+  const next = data.admin ? null : data.topics.filter((t) => t.unlocked).flatMap((t) => t.tasks || []).find((x) => !doneSet.has(x.id));
+  $("cont").hidden = !next;
+  if (next) { $("cont").dataset.task = next.id; $("cont").innerHTML = `<small>Pokračovat</small>${esc(next.title)}`; }
 }
 
 function teacherNote(t) {
@@ -1091,7 +1110,7 @@ document.addEventListener("click", async (e) => {
   const taskBtn = e.target.closest("[data-task]");
   if (taskBtn) {
     const x = taskIndex.get(taskBtn.dataset.task);
-    if (x) openTask(x);
+    if (x) { closeSide(); openTask(x); }
     return;
   }
   const sw = e.target.closest(".switch[data-topic]");
@@ -1430,7 +1449,7 @@ code.addEventListener("scroll", syncScroll);
 code.addEventListener("keydown", (e) => {
   if (acKey(e)) return;
   if (autoPair(e)) return;
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.shiftKey ? currentTask?.check && verify() : run(); return; }
   if (e.key === "Tab") {
     e.preventDefault();
     const v = code.value, a = code.selectionStart, b = code.selectionEnd;
@@ -1770,8 +1789,9 @@ async function verify() {
   doneSet.add(task.id); saveDone(task.id, true);
   $("task-done").hidden = false;
   $("verify").classList.remove("btn-primary");
-  const next = nextTask(task);
-  const box = resultBox("ok", next ? "Úkol splněn. Výborně!" : "Úkol splněn. V téhle sekci máš hotové všechno.");
+  const next = nextTask(task), topic = data.topics.find((t) => t.tasks?.some((x) => x.id === task.id));
+  const sectionDone = topic.tasks.every((x) => doneSet.has(x.id));
+  const box = resultBox("ok", sectionDone ? `Úkol splněn. Sekce ${topic.title} je hotová!` : "Úkol splněn. Výborně!");
   if (next) {
     const b = document.createElement("button");
     b.className = "btn btn-primary next-task";
@@ -1782,14 +1802,17 @@ async function verify() {
   out.appendChild(box);
   box.querySelector("button")?.focus();
   renderNav([]);
+  if (sectionDone) document.querySelector(`#nav a[href="#${CSS.escape(topic.id)}"] .count`)?.classList.add("flash");
   const li = document.getElementById("u-" + task.id);
   if (li) { li.classList.add("done"); li.querySelector(".check")?.setAttribute("aria-label", "Splněno"); }
 }
-// Další nesplněný úkol ve stejné sekci: nejdřív za tímhle, pak od začátku.
+// Další nesplněný úkol: zbytek téhle sekce, pak další odemčené sekce po řadě.
 function nextTask(task) {
-  const list = data.topics.find((t) => t.tasks?.some((x) => x.id === task.id)).tasks;
-  const i = list.findIndex((x) => x.id === task.id);
-  return [...list.slice(i + 1), ...list.slice(0, i)].find((x) => !doneSet.has(x.id)) || null;
+  const topics = data.topics.filter((t) => t.unlocked && t.tasks?.length);
+  const k = topics.findIndex((t) => t.tasks.some((x) => x.id === task.id)), own = topics[k].tasks;
+  const i = own.findIndex((x) => x.id === task.id);
+  const order = [...own.slice(i + 1), ...own.slice(0, i), ...topics.slice(k + 1).flatMap((t) => t.tasks), ...topics.slice(0, k).flatMap((t) => t.tasks)];
+  return order.find((x) => !doneSet.has(x.id)) || null;
 }
 $("verify").addEventListener("click", verify);
 
@@ -1930,6 +1953,34 @@ async function accountAction(body, done) {
   try { await api("/api/admin/account", body); toast(done); }
   catch (err) { toast(err.message); }
   renderBoard();
+}
+
+// ---------- postup žáků (jen učitel) ----------
+let progSeq = 0;
+async function renderProgress() {
+  const seq = ++progSeq;
+  document.title = "Postup · Python kroužek";
+  $("toc").innerHTML = "";
+  let v;
+  try {
+    const r = await fetch("/api/admin/progress", { cache: "no-store" });
+    v = await r.json();
+    if (!r.ok) throw new Error();
+  } catch {
+    if (seq === progSeq) $("doc").innerHTML = `<div class="empty"><h1>Postup se nenačetl</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
+    return;
+  }
+  if (seq !== progSeq || current !== "postup") return;
+  const total = v.sections.reduce((a, x) => a + x.count, 0);
+  const rows = v.students.map((r) => `<tr><th scope="row" class="who">${esc(r.nick)}</th>
+    ${r.done.map((n, i) => `<td class="${n && n === v.sections[i].count ? "full" : ""}">${n ? `${n}/${v.sections[i].count}` : "–"}</td>`).join("")}
+    <td class="sum">${r.done.reduce((a, n) => a + n, 0)}/${total}</td></tr>`).join("");
+  $("doc").innerHTML = `<h1>Postup</h1>
+    <p class="lede">Kolik úkolů má kdo splněných v jednotlivých sekcích. Zeleně jsou sekce hotové celé.</p>
+    ${v.students.length
+      ? `<div class="att-wrap"><table class="att prog"><thead><tr><th class="who" scope="col">Žák</th>
+          ${v.sections.map((x) => `<th scope="col"><b>${esc(x.title)}</b></th>`).join("")}<th class="sum" scope="col">Celkem</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<p class="sub">Zatím si nikdo nezaložil účet.</p>`}`;
 }
 
 // ---------- docházka (jen učitel) ----------

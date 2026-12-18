@@ -446,6 +446,16 @@ class Store:
 
         return sorted(rows.values(), key=rank)
 
+    def progress_overview(self) -> dict:
+        """Postup pro učitele: kolik úkolů má kdo splněných v každé sekci. Kód žáků ven nejde."""
+        sections = [(t["id"], t["title"], {x["id"] for x in t["tasks"]}) for t in self.content["topics"] if t.get("tasks")]
+        with self.cond:
+            rows = [{"nick": a["nick"],
+                     "done": [len(ids.intersection(read_json_file(self._progress_path(a["id"]), {"done": []})["done"])) for _, _, ids in sections]}
+                    for a in self.accounts.values()]
+        return {"sections": [{"id": i, "title": t, "count": len(ids)} for i, t, ids in sections],
+                "students": sorted(rows, key=lambda r: r["nick"].casefold())}
+
     # --- opakování (kvíz) ---
 
     def _quiz_card(self, q: dict) -> dict:
@@ -840,6 +850,10 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
                 if not self.is_admin():
                     return self.error(HTTPStatus.UNAUTHORIZED, "Nejsi přihlášený jako učitel.")
                 return self.send_json(HTTPStatus.OK, store.attendance_view())
+            if path == "/api/admin/progress":
+                if not self.is_admin():
+                    return self.error(HTTPStatus.UNAUTHORIZED, "Nejsi přihlášený jako učitel.")
+                return self.send_json(HTTPStatus.OK, store.progress_overview())
             if dev and web_dir and not path.startswith("/api/"):
                 return self.static(path)
             self.error(HTTPStatus.NOT_FOUND, "Nenalezeno.")
