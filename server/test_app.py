@@ -393,6 +393,11 @@ class AccountTest(QuizBase):
         rows = self.req("GET", "/api/board", cookie=admin)[1]["rows"]
         self.assertEqual({r["nick"]: r["tasks"] for r in rows}, {"Eva": 1, "Adam": 0})   # jen počet, ne kód
         self.assertNotIn("Ahoj", json.dumps(rows))
+        self.assertEqual(self.req("GET", "/api/admin/progress", cookie=eva)[0], 401)
+        view = self.req("GET", "/api/admin/progress", cookie=admin)[1]
+        self.assertEqual(view["sections"], [{"id": "b", "title": "B", "count": 1}])   # jen sekce s úkoly
+        self.assertEqual(view["students"], [{"nick": "Adam", "done": [0]}, {"nick": "Eva", "done": [1]}])
+        self.assertNotIn("Ahoj", json.dumps(view))
         self.assertEqual(save(eva, task="t1", done=False), 200)
         self.assertEqual(get(eva)["done"], [])
         self.req("POST", "/api/admin/account", {"action": "delete", "nick": "Eva"}, cookie=admin)
