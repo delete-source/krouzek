@@ -288,7 +288,7 @@ kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong)
 .task-hint { margin: 0 0 10px; }
 .task-hint summary { width: fit-content; color: var(--accent); font-size: 14px; cursor: pointer; }
 .task-hint p { margin: 6px 0 0; color: var(--muted); }
-.console .pass { color: var(--ok); font-family: var(--font); } .console .fail { color: var(--err); font-family: var(--font); }
+.console .pass { color: var(--ok); font-family: var(--font); }
 .console .result { display: block; margin-top: 10px; padding: 12px 14px; border-radius: 8px; font: 500 15.5px/1.5 var(--font); white-space: normal; }
 .console .result.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ink); }
 .console .result .next-task { display: flex; width: fit-content; margin-top: 10px; }
@@ -343,7 +343,6 @@ dialog[open] { animation: pop .3s var(--ease); }
 dialog h2 { font-size: 18px; margin: 0 0 4px; font-weight: 600; letter-spacing: -0.01em; }
 dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 dialog form { display: grid; gap: 10px; }
-dialog .acct-label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 500; }
 dialog .acct-msg { margin: 6px 0 0; color: var(--warn); }
 dialog .acct-msg:empty { display: none; }
 dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
@@ -1871,7 +1870,22 @@ const BADGES = {
 const badgeIcon = (kind) => `<svg class="badge ${kind}" aria-hidden="true"><use href="#i-${BADGES[kind][0]}"/></svg>`;
 const fmtDate = (at) => { const m = String(at || "").match(/^\d{4}-(\d\d)-(\d\d)/); return m ? `${+m[2]}. ${+m[1]}.` : ""; };
 const openRows = new Set();
-let boardSeq = 0;
+// Načte data stránky Žebříček, Docházka nebo Postup. Vrací null, když selže nebo učitel mezitím odešel jinam.
+const viewSeq = {};
+async function loadView(page, url, title, fail) {
+  const seq = viewSeq[page] = (viewSeq[page] || 0) + 1;
+  document.title = `${title} · Python kroužek`;
+  $("toc").innerHTML = "";
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    const v = await r.json();
+    if (!r.ok) throw new Error();
+    return seq === viewSeq[page] && current === page ? v : null;
+  } catch {
+    if (seq === viewSeq[page] && current === page) $("doc").innerHTML = `<div class="empty"><h1>${fail}</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
+    return null;
+  }
+}
 
 function boardRow(r, i, admin, place) {
   const open = openRows.has(r.nick), id = "rk-" + i, me = r.nick === student;
@@ -1891,19 +1905,8 @@ function boardRow(r, i, admin, place) {
 }
 
 async function renderBoard() {
-  const seq = ++boardSeq;
-  document.title = "Žebříček · Python kroužek";
-  $("toc").innerHTML = "";
-  let b;
-  try {
-    const r = await fetch("/api/board", { cache: "no-store" });
-    b = await r.json();
-    if (!r.ok) throw new Error();
-  } catch {
-    if (seq === boardSeq) $("doc").innerHTML = `<div class="empty"><h1>Žebříček se nenačetl</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
-    return;
-  }
-  if (seq !== boardSeq || current !== "zebricek") return;
+  const b = await loadView("zebricek", "/api/board", "Žebříček", "Žebříček se nenačetl");
+  if (!b) return;
   const legend = Object.keys(BADGES).map((k) => `<li>${badgeIcon(k)}${BADGES[k][1]} <b>${plural(b.weights[k], "bod", "body", "bodů")}</b></li>`).join("");
   if (document.activeElement?.closest?.("[data-award]")) return;   // učitel zrovna píše poznámku, nepřekreslovat
   $("doc").innerHTML = `<h1>Žebříček</h1>
@@ -1956,21 +1959,9 @@ async function accountAction(body, done) {
 }
 
 // ---------- postup žáků (jen učitel) ----------
-let progSeq = 0;
 async function renderProgress() {
-  const seq = ++progSeq;
-  document.title = "Postup · Python kroužek";
-  $("toc").innerHTML = "";
-  let v;
-  try {
-    const r = await fetch("/api/admin/progress", { cache: "no-store" });
-    v = await r.json();
-    if (!r.ok) throw new Error();
-  } catch {
-    if (seq === progSeq) $("doc").innerHTML = `<div class="empty"><h1>Postup se nenačetl</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
-    return;
-  }
-  if (seq !== progSeq || current !== "postup") return;
+  const v = await loadView("postup", "/api/admin/progress", "Postup", "Postup se nenačetl");
+  if (!v) return;
   const total = v.sections.reduce((a, x) => a + x.count, 0);
   const rows = v.students.map((r) => `<tr><th scope="row" class="who">${esc(r.nick)}</th>
     ${r.done.map((n, i) => `<td class="${n && n === v.sections[i].count ? "full" : ""}">${n ? `${n}/${v.sections[i].count}` : "–"}</td>`).join("")}
@@ -1987,7 +1978,7 @@ async function renderProgress() {
 const ATT = { p: ["check", "přítomen"], o: ["dash", "omluven"], n: ["close", "chybí"] };
 const ATT_NEXT = { "": "p", p: "o", o: "n", n: null };
 const attDlg = $("att-dlg");
-let attSeq = 0, attView = null;
+let attView = null;
 const dayLabel = (d) => { const [, m, day] = d.split("-").map(Number); return `${day}. ${m}.`; };
 const age = (born, today) => born ? Math.floor((Date.parse(today) - Date.parse(born)) / 31557600000) : null;
 const plain = (d) => { const [y, m, day] = d.split("-"); return `${+day}. ${+m}. ${y}`; };
@@ -2000,20 +1991,10 @@ function czDate(v) {
 }
 
 async function renderAttendance(view) {
-  const seq = ++attSeq;
-  document.title = "Docházka · Python kroužek";
-  $("toc").innerHTML = "";
-  if (!view) {
-    try {
-      const r = await fetch("/api/admin/attendance", { cache: "no-store" });
-      view = await r.json();
-      if (!r.ok) throw new Error();
-    } catch {
-      if (seq === attSeq) $("doc").innerHTML = `<div class="empty"><h1>Docházka se nenačetla</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
-      return;
-    }
-  }
-  if (seq !== attSeq || current !== "dochazka") return;
+  // Data z POST jsou čerstvější než případné načítání, které ještě běží: to zneplatnit.
+  if (view) viewSeq.dochazka = (viewSeq.dochazka || 0) + 1;
+  else view = await loadView("dochazka", "/api/admin/attendance", "Docházka", "Docházka se nenačetla");
+  if (!view || current !== "dochazka") return;
   if (document.activeElement?.matches?.("#doc select")) return;   // učitel zrovna vybírá účet, nepřekreslovat
   attView = view;
   const { dates, students, marks, suggest, today } = view;
