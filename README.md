@@ -57,7 +57,7 @@ Testy ověřují API, účty, kvízy, docházku a to, že každé vzorové řeš
 |---|---|
 | `server/app.py`, `server/content.json` | `/opt/krouzek/` |
 | `web/index.html` | `/var/www/krouzek/` |
-| `server/krouzek.service` | `/etc/systemd/system/` |
+| `server/krouzek.service`, `server/krouzek-backup.service`, `server/krouzek-backup.timer` | `/etc/systemd/system/` |
 | `server/nginx-krouzek.conf` | `/etc/nginx/sites-available/krouzek` |
 
 Data aplikace leží v `/var/lib/krouzek` (systemd `StateDirectory`). Heslo učitele a kód třídy se nastavují na serveru:
@@ -66,6 +66,16 @@ Data aplikace leží v `/var/lib/krouzek` (systemd `StateDirectory`). Heslo uči
 sudo -u krouzek STATE_DIRECTORY=/var/lib/krouzek python3 /opt/krouzek/app.py set-password
 sudo -u krouzek STATE_DIRECTORY=/var/lib/krouzek python3 /opt/krouzek/app.py set-class-code
 ```
+
+## Záloha
+
+Časovač `krouzek-backup.timer` každý čtvrtek ve 21:00 zabalí `/var/lib/krouzek` do `/var/backups/krouzek/krouzek-RRRR-MM-DD.tar.gz`. Zálohy jsou čitelné jen pro root a drží se 8 týdnů.
+
+```bash
+sudo systemctl enable --now krouzek-backup.timer
+```
+
+Obnova: zastavit službu, rozbalit archiv do `/var/lib` a službu znovu spustit.
 
 ## Struktura
 
