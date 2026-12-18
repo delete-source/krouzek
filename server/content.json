@@ -520,7 +520,7 @@
         },
         {
           "id": "cas",
-          "level": 3,
+          "level": 2,
           "title": "Minuty na hodiny",
           "text": "Uživatel zadá počet minut. Vypiš je jako hodiny a minuty, třeba `135` → `2 h 15 min`.",
           "hint": "Hodina má 60 minut: `//` a `%`.",
@@ -539,6 +539,45 @@
               {
                 "in": [
                   "61"
+                ],
+                "has": [
+                  "1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "pizza",
+          "level": 3,
+          "title": "Pizza na oslavu",
+          "text": "Pizza má 8 dílků a každé dítě sní 3. Zeptej se, kolik dětí přijde, a vypiš, kolik pizz objednat. Nikdo nesmí zůstat hladový.",
+          "hint": "Spočítej dílky a vyděl osmi pomocí `//`. Co když zbydou dílky navíc? Pak potřebuješ o pizzu víc.",
+          "solution": "deti = int(input(\"Kolik dětí? \"))\ndilky = deti * 3\npizzy = (dilky + 7) // 8\nprint(\"Počet pizz:\", pizzy)",
+          "check": {
+            "code": [
+              "//"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "8"
+                ],
+                "has": [
+                  "3"
+                ]
+              },
+              {
+                "in": [
+                  "3"
+                ],
+                "has": [
+                  "2"
+                ]
+              },
+              {
+                "in": [
+                  "1"
                 ],
                 "has": [
                   "1"
@@ -973,8 +1012,67 @@
           }
         },
         {
-          "id": "pyramida",
+          "id": "schody",
+          "level": 2,
+          "title": "Schody",
+          "text": "Zeptej se na výšku a nakresli schody z hvězdiček. Pro výšku 3 vypiš pod sebe `*`, `**` a `***`.",
+          "hint": "`\"*\" * 3` udělá `***`. V cyklu násob hvězdičku proměnnou `i`.",
+          "solution": "vyska = int(input(\"Výška: \"))\nfor i in range(1, vyska + 1):\n    print(\"*\" * i)",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "3"
+                ],
+                "has": [
+                  "***"
+                ],
+                "not": [
+                  "****"
+                ],
+                "minLines": 3
+              },
+              {
+                "in": [
+                  "5"
+                ],
+                "has": [
+                  "*****"
+                ],
+                "not": [
+                  "******"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "kasicka",
           "level": 3,
+          "title": "Kasička",
+          "text": "Hra stojí 1 500 Kč. Každý týden si do kasičky dáš 50 Kč. Pomocí `while` spočítej, za kolik týdnů na hru našetříš.",
+          "hint": "Dvě proměnné: `penize` a `tydny`. Opakuj, dokud `penize < 1500`.",
+          "solution": "penize = 0\ntydny = 0\nwhile penize < 1500:\n    penize += 50\n    tydny += 1\nprint(f\"Za {tydny} týdnů.\")",
+          "check": {
+            "code": [
+              "while"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "30"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "pyramida",
+          "level": 4,
           "title": "Pyramida",
           "text": "Zeptej se na výšku a nakresli pyramidu z hvězdiček.",
           "hint": "Na řádku `i` je `2 * i - 1` hvězdiček (1, 3, 5…): `\"*\" * (2 * i - 1)`. Mezery před nimi: `\" \" * (vyska - i)`.",
@@ -2010,7 +2108,7 @@
         },
         {
           "id": "knp",
-          "level": 3,
+          "level": 4,
           "title": "Kámen, nůžky, papír",
           "text": "Hraj do tří vítězství. Použij funkce `tah_pocitace()` a `kdo_vyhral(hrac, pocitac)`.",
           "hint": "`kdo_vyhral` vrací `\"hrac\"`, `\"pocitac\"` nebo `\"remiza\"`.",
@@ -2272,8 +2370,39 @@
           ]
         },
         {
-          "id": "sifra",
+          "id": "tajna-rec",
           "level": 3,
+          "title": "Tajná řeč",
+          "text": "Za každou samohlásku přidej `p` a tu samou samohlásku: `ahoj` → `apahopoj`. Zkus tak říct svoje jméno.",
+          "hint": "Projdi text `for p in text:`. Když je `p in \"aeiouy\"`, přidej do výsledku `p + \"p\" + p`, jinak jen `p`.",
+          "solution": "text = input(\"Text: \")\nvysledek = \"\"\nfor p in text:\n    if p in \"aeiouy\":\n        vysledek += p + \"p\" + p\n    else:\n        vysledek += p\nprint(vysledek)",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "ahoj"
+                ],
+                "has": [
+                  "apahopoj"
+                ]
+              },
+              {
+                "in": [
+                  "kolo"
+                ],
+                "has": [
+                  "kopolopo"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "sifra",
+          "level": 4,
           "title": "Šifra",
           "text": "Posuň každé písmeno o jedno dál: `ahoj` → `bipk`.",
           "hint": "`chr(ord(p) + 1)`",
