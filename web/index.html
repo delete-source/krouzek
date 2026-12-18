@@ -287,6 +287,14 @@ span.check:hover { border-color: var(--line-strong); }
 .ac li[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
 .ac-help { padding: 4px 8px 2px; font: 12px var(--font); color: var(--muted); border-top: 1px solid var(--line); margin-top: 4px; }
 #code::selection { background: var(--sel); color: transparent; }
+#sq { color: transparent; }
+#sq .e, #sq .w { text-decoration: underline wavy var(--err); text-decoration-skip-ink: none; text-underline-offset: 4px; }
+#sq .w { text-decoration-color: var(--warn); }
+.lint { padding: 7px 20px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; color: var(--ink); background: var(--surface); }
+.lint[hidden] { display: none; }
+.lint b { font-weight: 600; color: var(--err); }
+.lint.w b { color: var(--warn); }
+.lint span { color: var(--muted); }
 .console-wrap { flex: 1 1 42%; min-height: 120px; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .console { flex: 1; overflow: auto; padding: 14px 20px; background: var(--surface); font: 14.5px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; }
 .console .hint { color: var(--muted); font-family: var(--font); } .console .err { color: var(--err); } .console .done { color: var(--ok); font-family: var(--font); font-size: 13.5px; } .console .in { color: var(--accent); }
@@ -654,10 +662,12 @@ form .seg { margin: 0; }
     <div class="gutter" id="gutter" aria-hidden="true">1</div>
     <div class="edit-wrap">
       <pre id="hl" aria-hidden="true"></pre>
+      <pre id="sq" aria-hidden="true"></pre>
       <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kód v Pythonu" role="combobox" aria-autocomplete="list" aria-controls="ac" aria-expanded="false"></textarea>
       <ul class="ac" id="ac" role="listbox" aria-label="Návrhy" hidden></ul>
     </div>
   </div>
+  <div class="lint" id="lint" aria-live="polite" hidden></div>
   <div class="console-wrap">
     <div class="pane-bar"><span>Výstup</span><button class="btn btn-ghost" id="clear-out">Vymazat</button></div>
     <div class="console" id="out" aria-live="polite"><span class="hint">Napiš kód a zmáčkni Spustit.</span></div>
@@ -1165,14 +1175,81 @@ function save() {
   }
   store.set(currentTask ? "krouzek-task-" + currentTask.id : "krouzek-code", code.value);
 }
+let runErr = null, lintTimer = 0;
+// Volá se po každé změně kódu: chyba z minulého spuštění už nemusí platit.
 function lines() {
+  runErr = null; lintSoon();
   gutter.textContent = Array.from({ length: code.value.split("\n").length }, (_, i) => i + 1).join("\n");
   $("hl").innerHTML = highlight(code.value) + "\n";
   syncScroll();
 }
-function syncScroll() { gutter.scrollTop = $("hl").scrollTop = code.scrollTop; $("hl").scrollLeft = code.scrollLeft; }
+function syncScroll() { gutter.scrollTop = $("hl").scrollTop = $("sq").scrollTop = code.scrollTop; $("hl").scrollLeft = $("sq").scrollLeft = code.scrollLeft; }
 $("clear-out").addEventListener("click", () => { out.innerHTML = ""; });
 code.addEventListener("input", () => { save(); lines(); suggest(); });
+
+// ---------- vlnky pod chybami a varováními ----------
+function lintSoon() { clearTimeout(lintTimer); lintTimer = setTimeout(lint, 500); }
+function lintWarnings(src) {
+  const ls = src.split("\n").map((l) => l.replace(/"[^"]*"|'[^']*'/g, '""').replace(/#.*/, ""));
+  const found = [], texts = new Set();
+  const add = (i, kind, text) => found.push({ line: i + 1, kind, text });
+  ls.forEach((l, i) => {
+    const ind = l.match(/^ */)[0].length;
+    if (l.trim() && ind % 4) add(i, "w", "Odsazení má být násobek 4 mezer.");
+    if (/^\s*(if|elif|while)\b/.test(l) && /(^|[^=!<>])=($|[^=])/.test(l)) add(i, "e", "V podmínce porovnávej pomocí ==. Jedno = jen ukládá do proměnné.");
+    const m = l.match(/^\s*(\w+)\s*=\s*input\(/);
+    if (m) texts.add(m[1]);
+    else texts.delete((l.match(/^\s*(\w+)\s*=[^=]/) || [])[1]);
+    for (const v of texts) {
+      const n = `(\\b${v}\\s*([-+*/%<>]=?|==)\\s*\\d|\\d\\s*([-+*/%<>]=?|==)\\s*${v}\\b)`;
+      if (new RegExp(n).test(l)) { add(i, "w", `${v} je text z input(). Na počítání a porovnání s číslem ho převeď přes int().`); break; }
+    }
+    if (/^\s*while\s+True\s*:/.test(l)) {
+      let j = i + 1, brk = false;
+      for (; j < ls.length; j++) {
+        if (!ls[j].trim()) continue;
+        if (ls[j].match(/^ */)[0].length <= ind) break;
+        if (/\b(break|return)\b/.test(ls[j])) brk = true;
+      }
+      if (!brk) add(i, "w", "Cyklus while True nemá break, takže nikdy neskončí.");
+    }
+  });
+  return found;
+}
+function lint() {
+  const src = code.value, n = src.split("\n").length;
+  const found = lintWarnings(src);
+  if (runErr) found.push(runErr);
+  // Sk.configure by běžícímu programu přepsalo výstup, proto syntaxi kontrolujeme jen mimo běh.
+  else if (!running && typeof Sk !== "undefined" && src.trim()) {
+    try { Sk.configure({ __future__: Sk.python3 }); Sk.compile(src, "main.py", "exec"); }
+    catch (err) {
+      const { type, line } = pyErrorInfo(err);
+      const at = Math.min(line || n, n);
+      if (!found.some((f) => f.line === at && f.kind === "e")) found.push({ line: at, kind: "e", text: hintFor(type, "") || type });
+    }
+  }
+  const marks = new Map();
+  for (const f of found) if (marks.get(f.line) !== "e") marks.set(f.line, f.kind);
+  $("sq").innerHTML = src.split("\n").map((l, i) => {
+    const k = marks.get(i + 1), ind = l.match(/^ */)[0];
+    return k && l.trim() ? esc(ind) + `<span class="${k}">${esc(l.slice(ind.length))}</span>` : esc(l);
+  }).join("\n") + "\n";
+  syncScroll();
+  found.sort((a, b) => (a.kind === b.kind ? a.line - b.line : a.kind === "e" ? -1 : 1));
+  const el = $("lint"), f = found[0];
+  el.hidden = !f;
+  if (f) {
+    el.className = "lint " + f.kind;
+    el.innerHTML = `<b>Řádek ${f.line}:</b> ${esc(f.text)}` + (found.length > 1 ? ` <span>(a ${found.length - 1} další)</span>` : "");
+  }
+}
+function markRunError(err) {
+  const { type, msg, line } = pyErrorInfo(err);
+  if (!line) return;
+  runErr = { line, kind: "e", text: `${type}. ${hintFor(type, msg)}`.trim() };
+  lint();
+}
 
 // ---------- párové závorky a uvozovky ----------
 const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
@@ -1308,9 +1385,23 @@ code.addEventListener("keydown", (e) => {
   if (acKey(e)) return;
   if (autoPair(e)) return;
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
-  if (e.key === "Tab" && !e.shiftKey) {
+  if (e.key === "Tab") {
     e.preventDefault();
-    code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+    const v = code.value, a = code.selectionStart, b = code.selectionEnd;
+    const multi = v.slice(a, b).includes("\n");
+    if (!e.shiftKey && !multi) code.setRangeText("    ", a, b, "end");
+    else {
+      // celé řádky výběru; výběr končící na začátku řádku ho nezahrne
+      const s = v.lastIndexOf("\n", a - 1) + 1, end = multi && v[b - 1] === "\n" ? b - 1 : b;
+      const ls = v.slice(s, end).split("\n");
+      const moved = ls.map((l) => (e.shiftKey ? l.replace(/^ {1,4}/, "") : l ? "    " + l : l));
+      if (multi) code.setRangeText(moved.join("\n"), s, end, "select");
+      else {
+        const cut = ls[0].length - moved[0].length;
+        code.setRangeText(moved[0], s, s + ls[0].length, "start");
+        code.selectionStart = code.selectionEnd = Math.max(s, a - cut);
+      }
+    }
     save(); lines();
   } else if (e.key === "Enter") {
     // zachová odsazení a po dvojtečce přidá 4 mezery
@@ -1449,6 +1540,7 @@ function run() {
      
       out.appendChild(errorBlock(err, code.value));
       out.scrollTop = out.scrollHeight;
+      markRunError(err);
     }
   ).finally(() => {
     running = false; pendingInput = null;
@@ -1606,7 +1698,7 @@ async function verify() {
         if (stopRequested) out.appendChild(resultBox("no", "Ověřování jsi zastavil."));
         else if (/TimeLimit/.test(String(err))) out.appendChild(resultBox("no", "Program běží moc dlouho. Není tam nekonečný cyklus?"));
         else if (/víc vstupů/.test(msg)) out.appendChild(resultBox("no", `${label}: program se ptá na víc vstupů (input), než úkol potřebuje.`));
-        else { out.appendChild(resultBox("no", `${label} skončil chybou:`)); out.appendChild(errorBlock(err, src)); }
+        else { out.appendChild(resultBox("no", `${label} skončil chybou:`)); out.appendChild(errorBlock(err, src)); markRunError(err); }
         break;
       }
       // Očekávaný výsledek neprozrazujeme, ukážeme jen to, co program opravdu vypsal.
