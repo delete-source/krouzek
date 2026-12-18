@@ -209,8 +209,8 @@ kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong)
 .level { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .level i { display: inline-flex; gap: 2px; align-items: flex-end; }
 .level i b { width: 4px; border-radius: 1px; background: var(--line-strong); }
-.level i b:nth-child(1) { height: 6px; } .level i b:nth-child(2) { height: 9px; } .level i b:nth-child(3) { height: 12px; }
-.level[data-l="1"] i b:nth-child(-n+1), .level[data-l="2"] i b:nth-child(-n+2), .level[data-l="3"] i b { background: var(--ink); }
+.level i b:nth-child(1) { height: 5px; } .level i b:nth-child(2) { height: 8px; } .level i b:nth-child(3) { height: 11px; } .level i b:nth-child(4) { height: 14px; }
+.level[data-l="1"] i b:nth-child(-n+1), .level[data-l="2"] i b:nth-child(-n+2), .level[data-l="3"] i b:nth-child(-n+3), .level[data-l="4"] i b { background: var(--ink); }
 .ex p { margin: 6px 0 12px; max-width: 62ch; font-size: 17.5px; line-height: 1.7; text-wrap: pretty; }
 .ex-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ex-actions .btn { height: 32px; font-size: 13.5px; }
@@ -795,7 +795,7 @@ const atomIndex = new Map();
 const taskIndex = new Map();   // id úkolu -> úkol
 const doneSet = new Set();
 let taskCode = {};   // kód úkolů přihlášeného žáka (ze serveru)
-const LEVELS = { 1: "Lehký", 2: "Střední", 3: "Těžký" };   // id atomu -> { topic, atom }
+const LEVELS = { 1: "Lehký", 2: "Střední", 3: "Těžký", 4: "Expert" };   // id atomu -> { topic, atom }
 
 async function load() {
   const r = await fetch("/api/topics", { cache: "no-store" });
@@ -974,7 +974,7 @@ function renderDoc() {
         ? `<span class="check" role="img" aria-label="${done ? "Splněno" : "Zatím nesplněno"}" title="Splníš tlačítkem Ověřit v Playgroundu">${icon("check")}</span>`
         : `<button class="check" data-check="${esc(x.id)}" aria-pressed="${done}" aria-label="Hotovo: ${esc(x.title)}">${icon("check")}</button>`}
       <div>
-        <div class="ex-head"><h3>${esc(x.title)}</h3><span class="level" data-l="${x.level}"><i aria-hidden="true"><b></b><b></b><b></b></i>${LEVELS[x.level] || ""}</span></div>
+        <div class="ex-head"><h3>${esc(x.title)}</h3><span class="level" data-l="${x.level}"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>${LEVELS[x.level] || ""}</span></div>
         ${x.uses ? usesHtml(x.uses) : ""}
         <p>${inline(x.text)}</p>
         <div class="ex-actions"><button class="btn" data-task="${esc(x.id)}">${icon("code")}Otevřít v Playgroundu</button></div>
