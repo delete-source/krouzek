@@ -401,42 +401,52 @@ form .seg { margin: 0; }
   .rank-more { padding-left: 8px; }
 }
 /* ---------- docházka (jen učitel) ---------- */
-.att-wrap { container-type: inline-size; overflow-x: auto; margin: 0 0 56px; border-top: 1px solid var(--line); }
+.att-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.att-bar .spacer { flex: 1; }
+.att-wrap { overflow-x: auto; margin: 0 0 56px; border-top: 1px solid var(--line); }
 .att { border-collapse: separate; border-spacing: 0; font-size: 15px; }
 .att th, .att td { border-bottom: 1px solid var(--line); padding: 6px 3px; text-align: center; white-space: nowrap; }
 .att thead th { padding: 12px 3px 8px; color: var(--muted); font-size: 12px; font-weight: 400; vertical-align: bottom; }
 .att thead th b { display: block; color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .att .today { background: var(--accent-soft); }
 .att thead .today b { color: var(--accent); }
-.att .who { position: sticky; left: 0; z-index: 1; background: var(--paper); text-align: left; padding: 6px 16px 6px 0; min-width: 210px; }
-.att thead .who { color: var(--muted); font-size: 13px; }
+.att .who { position: sticky; left: 0; z-index: 1; background: var(--paper); text-align: left; padding: 6px 12px 6px 0; min-width: 200px; }
+.att thead .who, .att thead .acc { color: var(--muted); font-size: 13px; text-align: left; }
+.att .acc { padding-right: 12px; text-align: left; }
+.att .acc select { height: 36px; width: 140px; padding: 0 8px; font-size: 14px; }
 .att .sum { padding-left: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
-.att-who { display: grid; gap: 2px; width: 100%; padding: 6px 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 15px var(--font); text-align: left; cursor: pointer; }
-.att-who:hover { background: var(--surface); }
-.att-who:focus-visible, .att-c:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.att-who small { color: var(--muted); font-size: 13px; font-weight: 400; }
-.att-c { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--faint); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.att-name { display: flex; align-items: center; gap: 4px; }
+.att-name span { display: grid; gap: 1px; font-weight: 500; }
+.att-name small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.att-name .icon-btn { margin-left: auto; height: 32px; width: 32px; color: var(--muted); }
+.att-c { width: 44px; height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--faint); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .att-c:hover { border-color: var(--line-strong); }
+.att-c:focus-visible, .att-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .att-c svg { width: 16px; height: 16px; }
 .att-c[data-state="p"] { border-color: transparent; color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); }
 .att-c[data-state="o"] { border-color: transparent; color: var(--warn); background: color-mix(in srgb, var(--warn) 17%, transparent); }
 .att-c[data-state="n"] { border-color: transparent; color: var(--err); background: color-mix(in srgb, var(--err) 13%, transparent); }
 .att-c.sug { border: 1px dashed var(--ok); color: var(--ok); }
-.att-more td { text-align: left; white-space: normal; padding: 4px 0 20px; }
-.att-more[hidden] { display: none; }
-.att-more .inner { position: sticky; left: 0; display: grid; gap: 10px; max-width: min(760px, 100cqw); }
-.att-more p { margin: 0; }
-.att-more .att-form { margin: 0; }
-.att-more a { color: var(--accent); }
-.att-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 2fr) auto; gap: 8px; max-width: 760px; margin: 0 0 12px; }
-.att-form[data-att-form$="_date"] { grid-template-columns: minmax(0, 220px) auto; }
-@media (max-width: 720px) {
-  .att-form, .att-form[data-att-form$="_date"] { grid-template-columns: 1fr; }
-  .att .who { min-width: 136px; max-width: 136px; white-space: normal; }
+.att-x { display: grid; place-items: center; width: 28px; height: 28px; margin: 4px auto 0; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; opacity: 0; }
+.att-x svg { width: 12px; height: 12px; }
+.att-x:hover { color: var(--err); background: var(--surface); }
+.att thead th:hover .att-x, .att-x:focus-visible { opacity: 1; }
+@media (hover: none) { .att-x { opacity: 1; } }
+@media (max-width: 720px) { .att .who { min-width: 132px; max-width: 132px; white-space: normal; } .att .acc select { width: 104px; } }
+#att-dlg { width: min(420px, calc(100vw - 32px)); }
+#att-dlg label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+#att-dlg .field { height: 40px; font-size: 15px; }
+#att-dlg .row .spacer { flex: 1; }
+#att-dlg .mail { margin: 4px 0 0; font-size: 14px; }
+#att-dlg .mail a { color: var(--accent); }
+@media print {
+  .top, .side, .toc, .att-bar, .att-legend, .lede, .note, .att-x, .att-name .icon-btn, .toast { display: none !important; }
+  .shell, .page { display: block; padding: 0; }
+  .att-wrap { overflow: visible; }
+  .att .who { position: static; }
+  .att .acc select { appearance: none; border: 0; background: none; padding: 0; }
+  .att-c { width: 28px; height: 28px; }
 }
-.att-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-.att-form .field { height: 40px; font-size: 15px; }
-.att-form .btn { align-self: end; height: 40px; }
 .att-legend svg { width: 16px; height: 16px; }
 .att-legend [data-state="p"] svg { color: var(--ok); }
 .att-legend [data-state="o"] svg { color: var(--warn); }
@@ -588,6 +598,7 @@ form .seg { margin: 0; }
   <symbol id="i-trophy" viewBox="0 0 16 16"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.5H3.2v.8A2.2 2.2 0 0 0 5 6.5M11 3.5h1.8v.8A2.2 2.2 0 0 1 11 6.5M8 8.7v2.6M5.5 13.5h5M6.3 11.3h3.4v2.2H6.3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-dash" viewBox="0 0 16 16"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 16 16"><path d="M10.5 3l2.5 2.5L6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mark" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 9.5l2.5 2.5L8 14.5M13 15h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -676,6 +687,7 @@ form .seg { margin: 0; }
 </section>
 
 <dialog id="acct" aria-label="Účet žáka"></dialog>
+<dialog id="att-dlg" aria-label="Žák v docházce"></dialog>
 <dialog id="login">
   <h2>Přihlášení učitele</h2>
   <p>Učitel odemyká sekce. Žákům se odemknou hned, bez obnovení stránky.</p>
@@ -1749,13 +1761,12 @@ $("verify").addEventListener("click", verify);
 
 // ---------- účet žáka ----------
 let student = null;   // přezdívka přihlášeného žáka
-let studentReal = null;   // jeho jméno v docházce, když se propojil
 const acct = $("acct");
 
 async function refreshMe() {
   try {
     const me = await (await fetch("/api/account/me", { cache: "no-store" })).json();
-    student = me.nick || null; studentReal = me.real || null;
+    student = me.nick || null;
   } catch {}
   $("account-btn").textContent = student ? `Účet: ${student}` : "Můj účet";
   $("account-btn").hidden = !student;   // učitel bez účtu žáka ho nepotřebuje
@@ -1771,11 +1782,6 @@ function openAccount() {
 function renderAcct() {
   acct.innerHTML = `<h2>Účet: ${esc(student)}</h2>
       <p>Odznaky a body najdeš v Žebříčku. Zapomenutý PIN nebo heslo ti nastaví učitel. Na školním počítači se na konci odhlas.</p>
-      ${studentReal
-        ? `<p>V docházce jsi <b>${esc(studentReal)}</b>.</p>`
-        : `<form data-link><label class="acct-label" for="link-name">Tvoje jméno a příjmení pro docházku</label>
-            <input class="field" id="link-name" name="name" maxlength="60" autocomplete="name" required>
-            <p class="acct-msg" role="status"></p><div class="row"><button class="btn">Spojit s docházkou</button></div></form>`}
       <div class="row"><button class="btn" data-acct="logout">Odhlásit</button><a class="btn btn-primary" href="#zebricek" data-acct="close">Žebříček</a></div>`;
 }
 
@@ -1792,20 +1798,6 @@ async function logoutStudent() {
   location.reload();   // čistý stav: na sdíleném PC nesmí po žákovi nic zůstat
 }
 
-acct.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const form = e.target, msg = form.querySelector(".acct-msg");
-  form.querySelector("button").disabled = true;
-  try {
-    studentReal = (await api("/api/account/link", { name: form.elements.name.value })).real;
-    renderAcct();
-    toast("Spojeno s docházkou");
-  } catch (err) {
-    msg.textContent = err.message;
-    form.querySelector("button").disabled = false;
-    form.elements.name.focus();
-  }
-});
 acct.addEventListener("click", async (e) => {
   const act = e.target.closest("[data-acct]");
   if (act?.dataset.acct === "close") acct.close();
@@ -1909,11 +1901,18 @@ async function accountAction(body, done) {
 // ---------- docházka (jen učitel) ----------
 const ATT = { p: ["check", "přítomen"], o: ["dash", "omluven"], n: ["close", "chybí"] };
 const ATT_NEXT = { "": "p", p: "o", o: "n", n: null };
-const openAtt = new Set();
-let attSeq = 0;
+const attDlg = $("att-dlg");
+let attSeq = 0, attView = null;
 const dayLabel = (d) => { const [, m, day] = d.split("-").map(Number); return `${day}. ${m}.`; };
 const age = (born, today) => born ? Math.floor((Date.parse(today) - Date.parse(born)) / 31557600000) : null;
 const plain = (d) => { const [y, m, day] = d.split("-"); return `${+day}. ${+m}. ${y}`; };
+// „17. 12. 2026“ nebo „17.12.2026“ → ISO; neplatné datum → null. Pole type=date by v anglickém prohlížeči chtělo mm/dd/yyyy.
+function czDate(v) {
+  const m = v.trim().match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`, d = new Date(iso + "T12:00");
+  return d.getDate() === +m[1] && d.getMonth() + 1 === +m[2] ? iso : null;
+}
 
 async function renderAttendance(view) {
   const seq = ++attSeq;
@@ -1930,12 +1929,12 @@ async function renderAttendance(view) {
     }
   }
   if (seq !== attSeq || current !== "dochazka") return;
-  if (document.activeElement?.closest?.("#doc form")) return;   // učitel zrovna píše, nepřekreslovat
+  if (document.activeElement?.matches?.("#doc select")) return;   // učitel zrovna vybírá účet, nepřekreslovat
+  attView = view;
   const { dates, students, marks, suggest, today } = view;
   const pending = dates.filter((d) => suggest[d]?.length);
-  const cols = dates.length + 2;
   const rows = students.map((s) => {
-    const open = openAtt.has(s.id), y = age(s.born, today);
+    const y = age(s.born, today);
     const present = dates.filter((d) => marks[d]?.[s.id] === "p").length;
     const written = dates.filter((d) => marks[d]?.[s.id]).length;
     const cells = dates.map((d) => {
@@ -1944,43 +1943,24 @@ async function renderAttendance(view) {
       return `<td class="${d === today ? "today" : ""}"><button class="att-c ${sug ? "sug" : ""}" ${st ? `data-state="${st}"` : ""} data-att-mark="${esc(s.id)}" data-date="${d}"
         aria-label="${esc(label)}" title="${sug ? "Byl ten den přihlášený na webu" : ""}">${st ? icon(ATT[st][0]) : sug ? icon("check") : ""}</button></td>`;
     }).join("");
-    const more = `<tr class="att-more" id="att-${esc(s.id)}" ${open ? "" : "hidden"}><td colspan="${cols}"><div class="inner">
-        <form class="att-form" data-att-form="edit_student" data-id="${esc(s.id)}">
-          <label>Jméno a příjmení<input class="field" name="name" value="${esc(s.name)}" maxlength="60" required></label>
-          <label>Datum narození<input class="field" name="born" type="date" value="${esc(s.born)}"></label>
-          <label>E-mail rodiče<input class="field" name="email" type="email" value="${esc(s.email)}" maxlength="100"></label>
-          <button class="btn">Uložit</button>
-        </form>
-        ${s.email ? `<p><a href="mailto:${esc(s.email)}">Napsat rodiči</a></p>` : ""}
-        ${s.nick
-          ? `<div class="tools">Účet <b>${esc(s.nick)}</b><button class="btn btn-ghost" data-att-act="unlink" data-id="${esc(s.id)}">Odpojit</button></div>`
-          : view.accounts.length ? `<form class="tools" data-att-form="link" data-id="${esc(s.id)}"><select class="field" name="nick" aria-label="Účet žáka ${esc(s.name)}">${view.accounts.map((n) => `<option>${esc(n)}</option>`).join("")}</select><button class="btn">Propojit s účtem</button></form>`
-          : `<p class="sub">Bez účtu. Žák se propojí sám v dialogu Účet, nebo ho propojíš tady, až si účet založí.</p>`}
-        <div class="tools"><button class="btn btn-ghost btn-danger" data-att-act="delete_student" data-id="${esc(s.id)}" data-name="${esc(s.name)}">Smazat žáka</button></div>
-      </div></td></tr>`;
-    return `<tr><th scope="row" class="who"><button class="att-who" aria-expanded="${open}" aria-controls="att-${esc(s.id)}" data-att-row="${esc(s.id)}">
-        ${esc(s.name)}<small>${[y !== null ? `${y} let` : "", s.nick ? `účet ${esc(s.nick)}` : "bez účtu"].filter(Boolean).join(" · ")}</small></button></th>
-      ${cells}<td class="sum" title="Přítomen / zapsáno">${present}/${written}</td></tr>${more}`;
+    const accounts = [s.nick, ...view.accounts].filter(Boolean);
+    return `<tr><th scope="row" class="who"><div class="att-name"><span>${esc(s.name)}${y !== null ? `<small>${y} let</small>` : ""}</span>
+        <button class="btn btn-ghost icon-btn" data-att-edit="${esc(s.id)}" aria-label="Upravit: ${esc(s.name)}" title="Upravit">${icon("edit")}</button></div></th>
+      <td class="acc"><select class="field" data-att-link="${esc(s.id)}" aria-label="Účet žáka ${esc(s.name)}"><option value="">bez účtu</option>
+        ${accounts.map((n) => `<option ${n === s.nick ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></td>
+      ${cells}<td class="sum" title="Přítomen / zapsáno">${present}/${written}</td></tr>`;
   }).join("");
   $("doc").innerHTML = `<h1>Docházka</h1>
-    <p class="lede">Kdo byl v den lekce přihlášený na webu, má čárkovaný návrh. Zapíše se, až ho potvrdíš. Jména, data narození a e-maily vidíš jen ty.</p>
+    <p class="lede">Kdo byl v den lekce přihlášený na webu, má čárkovaný návrh. Zapíše se, až ho potvrdíš. Účet žáka propojíš ve sloupci Účet. Jména, data narození a e-maily vidíš jen ty.</p>
     ${pending.map((d) => `<div class="note">${icon("check")}<span>${dayLabel(d)}: ${plural(suggest[d].length, "návrh", "návrhy", "návrhů")} „přítomen“</span><button class="btn btn-primary" data-att-confirm="${d}">Potvrdit</button></div>`).join("")}
+    <div class="att-bar"><button class="btn btn-primary" data-att-open="student">Přidat žáka</button><button class="btn" data-att-open="date">${icon("cal")}Přidat termín</button>
+      <span class="spacer"></span>${students.length ? `<button class="btn btn-ghost" data-att-csv>Stáhnout CSV</button><button class="btn btn-ghost" data-att-print>Tisk</button>` : ""}</div>
     <ul class="legend att-legend" aria-label="Stavy docházky">${Object.entries(ATT).map(([k, [ic, t]]) => `<li data-state="${k}">${icon(ic)}${t}</li>`).join("")}<li>Klik na buňku přepíná stav</li></ul>
     ${students.length
-      ? `<div class="att-wrap"><table class="att"><thead><tr><th class="who" scope="col">Žák</th>
-          ${dates.map((d) => `<th scope="col" class="${d === today ? "today" : ""}">${new Date(d).toLocaleDateString("cs-CZ", { weekday: "short" })}<b>${dayLabel(d)}</b></th>`).join("")}
+      ? `<div class="att-wrap"><table class="att"><thead><tr><th class="who" scope="col">Žák</th><th class="acc" scope="col">Účet</th>
+          ${dates.map((d) => `<th scope="col" class="${d === today ? "today" : ""}">${new Date(d).toLocaleDateString("cs-CZ", { weekday: "short" })}<b>${dayLabel(d)}</b><button class="att-x" data-att-deldate="${d}" aria-label="Zrušit termín ${plain(d)}" title="Zrušit termín">${icon("close")}</button></th>`).join("")}
           <th class="sum" scope="col">Celkem</th></tr></thead><tbody>${rows}</tbody></table></div>`
-      : `<p class="sub">Zatím tu nikdo není. Přidej žáky formulářem níže.</p>`}
-    <h2>Přidat žáka</h2>
-    <form class="att-form" data-att-form="add_student">
-      <label>Jméno a příjmení<input class="field" name="name" maxlength="60" required></label>
-      <label>Datum narození<input class="field" name="born" type="date"></label>
-      <label>E-mail rodiče<input class="field" name="email" type="email" maxlength="100"></label>
-      <button class="btn btn-primary">Přidat žáka</button>
-    </form>
-    <h2>Termíny</h2>
-    <form class="att-form" data-att-form="add_date"><label>Nový termín<input class="field" name="date" type="date" required></label><button class="btn">Přidat termín</button></form>
-    ${dates.length ? `<form class="att-form" data-att-form="delete_date"><label>Zrušit termín<select class="field" name="date">${dates.map((d) => `<option value="${d}">${plain(d)}</option>`).join("")}</select></label><button class="btn btn-ghost btn-danger">Zrušit termín</button></form>` : ""}`;
+      : `<p class="sub">Zatím tu nikdo není. Začni tlačítkem Přidat žáka.</p>`}`;
   const t = $("doc").querySelector("thead .today");
   const wrap = t?.closest(".att-wrap");   // dnešní lekce na očích, posunout jen když je mimo
   if (wrap) wrap.scrollLeft = Math.max(0, t.offsetLeft + t.offsetWidth - wrap.clientWidth + 80);
@@ -1989,48 +1969,100 @@ async function renderAttendance(view) {
 async function attAction(body, done, refocus) {
   try {
     const view = await api("/api/admin/attendance", body);
-    if (document.activeElement?.closest?.("#doc form")) document.activeElement.blur();
+    if (document.activeElement?.matches?.("#doc select")) document.activeElement.blur();
     await renderAttendance(view);
     if (done) toast(done);
   } catch (err) { toast(err.message); renderAttendance(); }
   if (refocus) document.querySelector(refocus)?.focus();
 }
 
+function openAttDialog(kind, s) {
+  const field = (label, name, value = "", extra = "") => `<label>${label}<input class="field" name="${name}" value="${esc(value)}" ${extra}></label>`;
+  const dateAttrs = 'inputmode="numeric" placeholder="17. 12. 2026" autocomplete="off"';
+  attDlg.innerHTML = kind === "date"
+    ? `<h2>Přidat termín</h2><p>Lekce navíc nebo náhradní termín.</p>
+      <form data-att-dlg="add_date">${field("Datum lekce", "date", "", dateAttrs + " required")}
+        <p class="acct-msg" role="status"></p>
+        <div class="row"><button type="button" class="btn" data-att-close>Zrušit</button><button class="btn btn-primary">Přidat</button></div></form>`
+    : `<h2>${s ? "Upravit žáka" : "Přidat žáka"}</h2><p>Tyto údaje vidíš jen ty, žákům se neposílají.</p>
+      <form data-att-dlg="${s ? "edit_student" : "add_student"}" data-id="${esc(s?.id || "")}">
+        ${field("Jméno a příjmení", "name", s?.name, 'maxlength="60" required autocomplete="off"')}
+        ${field("Datum narození", "born", s?.born ? plain(s.born) : "", dateAttrs)}
+        ${field("E-mail rodiče", "email", s?.email, 'type="email" maxlength="100" autocomplete="off"')}
+        ${s?.email ? `<p class="mail"><a href="mailto:${esc(s.email)}">Napsat rodiči</a></p>` : ""}
+        <p class="acct-msg" role="status"></p>
+        <div class="row">${s ? `<button type="button" class="btn btn-ghost btn-danger" data-att-del="${esc(s.id)}">Smazat žáka</button><span class="spacer"></span>` : ""}
+          <button type="button" class="btn" data-att-close>Zrušit</button><button class="btn btn-primary">${s ? "Uložit" : "Přidat"}</button></div></form>`;
+  attDlg.showModal();
+  attDlg.querySelector("input").focus();
+}
+
+function attCsv() {
+  const { dates, students, marks, today } = attView;
+  // = + - @ na začátku by Excel spustil jako vzorec
+  const q = (v) => `"${String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const rows = [["Jméno", "Datum narození", "E-mail rodiče", ...dates.map(plain), "Přítomen"],
+    ...students.map((s) => [s.name, s.born ? plain(s.born) : "", s.email,
+      ...dates.map((d) => (marks[d]?.[s.id] || "").toUpperCase()), dates.filter((d) => marks[d]?.[s.id] === "p").length])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + rows.map((r) => r.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = `dochazka-${today}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 document.addEventListener("click", (e) => {
-  const cell = e.target.closest("[data-att-mark]");
-  if (cell) {
-    const state = ATT_NEXT[cell.dataset.state || ""];
-    const sel = `[data-att-mark="${CSS.escape(cell.dataset.attMark)}"][data-date="${cell.dataset.date}"]`;
-    return attAction({ action: "mark", id: cell.dataset.attMark, date: cell.dataset.date, state }, "", sel);
+  const t = e.target.closest("[data-att-mark], [data-att-confirm], [data-att-edit], [data-att-open], [data-att-deldate], [data-att-del], [data-att-close], [data-att-csv], [data-att-print]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.attMark !== undefined) {
+    const sel = `[data-att-mark="${CSS.escape(d.attMark)}"][data-date="${d.date}"]`;
+    return attAction({ action: "mark", id: d.attMark, date: d.date, state: ATT_NEXT[d.state || ""] }, "", sel);
   }
-  const row = e.target.closest("[data-att-row]");
-  if (row) {
-    const open = row.getAttribute("aria-expanded") !== "true";
-    row.setAttribute("aria-expanded", open);
-    $(row.getAttribute("aria-controls")).hidden = !open;
-    open ? openAtt.add(row.dataset.attRow) : openAtt.delete(row.dataset.attRow);
+  if (d.attConfirm) return attAction({ action: "confirm", date: d.attConfirm }, `Zapsáno: ${dayLabel(d.attConfirm)}`);
+  if (d.attEdit) return openAttDialog("student", attView.students.find((s) => s.id === d.attEdit));
+  if (d.attOpen) return openAttDialog(d.attOpen);
+  if (d.attDeldate) {
+    if (confirm(`Zrušit termín ${plain(d.attDeldate)}? Smaže se i docházka zapsaná v ten den.`)) attAction({ action: "delete_date", date: d.attDeldate }, "Termín zrušený");
     return;
   }
-  const ok = e.target.closest("[data-att-confirm]");
-  if (ok) return attAction({ action: "confirm", date: ok.dataset.attConfirm }, `Zapsáno: ${dayLabel(ok.dataset.attConfirm)}`);
-  const act = e.target.closest("[data-att-act]");
-  if (!act) return;
-  if (act.dataset.attAct === "delete_student" && !confirm(`Smazat žáka ${act.dataset.name} i s jeho docházkou? Vrátit to nejde.`)) return;
-  attAction({ action: act.dataset.attAct, id: act.dataset.id }, act.dataset.attAct === "unlink" ? "Účet odpojený" : "Žák smazaný");
-});
-document.addEventListener("submit", (e) => {
-  const form = e.target.closest("[data-att-form]");
-  if (!form) return;
-  e.preventDefault();
-  const action = form.dataset.attForm;
-  if (action === "delete_date") {
-    const d = form.elements.date.value;
-    if (!confirm(`Zrušit termín ${plain(d)}? Smaže se i docházka zapsaná v ten den.`)) return;
+  if (d.attDel) {
+    const s = attView.students.find((x) => x.id === d.attDel);
+    if (!confirm(`Smazat žáka ${s.name} i s jeho docházkou? Vrátit to nejde.`)) return;
+    attDlg.close();
+    return attAction({ action: "delete_student", id: s.id }, "Žák smazaný");
   }
-  const body = { action, id: form.dataset.id, ...Object.fromEntries(new FormData(form)) };
-  const done = { add_student: `Přidáno: ${body.name}`, edit_student: "Uloženo", link: "Propojeno", add_date: "Termín přidaný", delete_date: "Termín zrušený" }[action];
-  form.querySelector("button").disabled = true;
-  attAction(body, done);
+  if (d.attClose !== undefined) return attDlg.close();
+  if (d.attCsv !== undefined) return attCsv();
+  if (d.attPrint !== undefined) print();
+});
+document.addEventListener("change", (e) => {
+  const sel = e.target.closest("[data-att-link]");
+  if (!sel) return;
+  const id = sel.dataset.attLink;
+  attAction(sel.value ? { action: "link", id, nick: sel.value } : { action: "unlink", id }, sel.value ? `Propojeno s účtem ${sel.value}` : "Účet odpojený");
+});
+attDlg.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target, msg = form.querySelector(".acct-msg"), action = form.dataset.attDlg;
+  const body = { action, ...Object.fromEntries(new FormData(form)) };
+  if (form.dataset.id) body.id = form.dataset.id;
+  for (const k of ["born", "date"]) {
+    if (!body[k]?.trim()) continue;
+    const iso = czDate(body[k]);
+    if (!iso) { msg.textContent = "Datum napiš jako den. měsíc. rok, třeba 17. 12. 2026."; form.elements[k].focus(); return; }
+    body[k] = iso;
+  }
+  form.querySelector(".btn-primary").disabled = true;
+  try {
+    const view = await api("/api/admin/attendance", body);
+    attDlg.close();
+    renderAttendance(view);
+    toast({ add_student: `Přidáno: ${body.name}`, edit_student: "Uloženo", add_date: "Termín přidaný" }[action]);
+  } catch (err) {
+    msg.textContent = err.message;
+    form.querySelector(".btn-primary").disabled = false;
+  }
 });
 
 // ---------- opakování (kvíz) ----------
