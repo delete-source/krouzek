@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python kroužek</title>
+<meta name="description" content="Materiály Python kroužku: pojmy, příklady a úlohy, které se postupně spojují. Python se spouští přímo v prohlížeči.">
+<script>try { const t = localStorage.getItem("krouzek-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/*
+  VOICE   clean documentation, calm and precise (Stripe / Vercel / Linear bar)
+  IDEA    one concept per block; combinations link back to the concepts they join
+  PICTURE the working page itself: sidebar map, reading column, code you can run
+  COLOUR  ink on paper, one blue accent; dark mode is the same at night
+  LAYOUT  sidebar | column ≤ 70ch | on-this-page; drawer playground; gate on first visit
+*/
+:root {
+  --paper: #ffffff; --surface: #fafafa; --raised: #ffffff;
+  --ink: #0b0b0c; --muted: #5f6066; --faint: #9b9ca2; --line: #ebebed; --line-strong: #dcdce0;
+  --accent: #2563eb; --accent-soft: #2563eb14; --on-accent: #ffffff;
+  --ok: #15803d; --warn: #b45309; --err: #c0262d;
+  --gold: #b7791f; --silver: #6b7480; --bronze: #a2542d;
+  --kw: #a626a4; --str: #3f8a3c; --num: #986801; --com: #8e9098; --fn: #2f63d6;
+  --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 32px -12px rgb(0 0 0 / .16);
+  --sel: #2563eb2e;
+  --font: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --side: 264px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0b0b0c; --surface: #121214; --raised: #161618;
+    --ink: #ededee; --muted: #9a9aa1; --faint: #6c6d73; --line: #232327; --line-strong: #2e2e33;
+    --accent: #7aa2ff; --accent-soft: #7aa2ff1f; --on-accent: #0b0b0c;
+    --ok: #4ade80; --warn: #fbbf24; --err: #ff8a80;
+    --gold: #f2c14e; --silver: #c2cad4; --bronze: #e0a27c;
+    --kw: #c792ea; --str: #a5d68a; --num: #f0b072; --com: #737680; --fn: #82aaff;
+    --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 16px 40px -12px rgb(0 0 0 / .7);
+    --sel: #7aa2ff40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0b0b0c; --surface: #121214; --raised: #161618;
+  --ink: #ededee; --muted: #9a9aa1; --faint: #6c6d73; --line: #232327; --line-strong: #2e2e33;
+  --accent: #7aa2ff; --accent-soft: #7aa2ff1f; --on-accent: #0b0b0c;
+  --ok: #4ade80; --warn: #fbbf24; --err: #ff8a80;
+  --gold: #f2c14e; --silver: #c2cad4; --bronze: #e0a27c;
+  --kw: #c792ea; --str: #a5d68a; --num: #f0b072; --com: #737680; --fn: #82aaff;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 16px 40px -12px rgb(0 0 0 / .7);
+  --sel: #7aa2ff40;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.7 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--sel); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+svg { flex: none; }
+code, pre, textarea, kbd { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* ---------- gate ---------- */
+.gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--paper);
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  transition: opacity .7s var(--ease), transform .9s var(--ease), filter .7s var(--ease); }
+.gate[hidden] { display: none; }
+.gate.opening { opacity: 0; transform: translateY(-3%) scale(1.02); filter: blur(6px); pointer-events: none; }
+.gate-box { width: min(360px, 100%); display: grid; justify-items: center; gap: 28px; text-align: center; }
+.lock { width: 64px; height: 64px; color: var(--ink); }
+.lock .shackle { transition: transform .5s var(--ease); transform-origin: 44px 30px; }
+.gate.unlocked .lock .shackle { transform: translateY(-7px) rotate(-14deg); }
+.gate h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.gate p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.gate form { width: 100%; display: grid; gap: 10px; }
+.gate { align-items: start; }
+.gate-box { margin-top: clamp(16px, 14vh, 160px); }   /* nahoře, ať formulář při přepnutí neposkočí */
+.gate-acct { width: 100%; display: grid; justify-items: center; gap: 14px; }
+.gate-acct .seg { margin: 0; justify-self: center; }
+.gate-acct .hint { margin: 0; font-size: 14px; }
+.field { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); color: var(--ink); font: 16px var(--font); transition: border-color .15s, box-shadow .15s; }
+.field::placeholder { color: var(--muted); }
+.field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field.bad { border-color: var(--warn); animation: shake .32s var(--ease); }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.msg { min-height: 1.4em; font-size: 14px; color: var(--warn); margin: 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; white-space: nowrap; text-decoration: none; }
+.btn:hover { background: var(--surface); border-color: var(--faint); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-primary:hover { background: var(--ink); opacity: .88; }
+.btn-lg { height: 44px; font-size: 15px; }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--surface); border-color: var(--line); }
+.btn svg { width: 16px; height: 16px; }
+kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; line-height: 16px; }
+
+/* ---------- layout ---------- */
+.top { position: sticky; top: 0; z-index: 20; height: 56px; display: flex; align-items: center; gap: 12px; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+.brand svg { width: 22px; height: 22px; }
+.top .spacer { flex: 1; }
+.menu-btn { display: none; }
+.teacher-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 500; }
+.teacher-pill[hidden], .btn[hidden] { display: none; }
+
+.shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+.side { position: sticky; top: 56px; height: calc(100dvh - 56px); overflow-y: auto; padding: 24px 12px 24px max(16px, env(safe-area-inset-left)); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.side h2 { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 10px 8px; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.nav li { display: flex; align-items: center; gap: 4px; }
+.nav a { flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; text-decoration: none; font-size: 15px; color: var(--muted); transition: background .15s, color .15s; }
+.nav a:hover { background: var(--surface); color: var(--ink); }
+.nav a[aria-current="page"] { background: var(--surface); color: var(--ink); font-weight: 500; }
+.nav a .ico { width: 14px; height: 14px; color: var(--faint); display: grid; place-items: center; }
+.nav a .ico svg { width: 14px; height: 14px; }
+.nav a .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); transition: background .3s; }
+.nav a[aria-current="page"] .dot { background: var(--accent); }
+.nav li.locked a { color: var(--muted); }
+.nav li.nav-board { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.nav li.fresh a { animation: fresh 1.6s var(--ease); }
+@keyframes fresh { 0% { background: var(--accent-soft); color: var(--accent); } 100% { background: transparent; } }
+.switch { width: 32px; height: 18px; border-radius: 99px; border: 0; padding: 0; background: var(--line-strong); position: relative; cursor: pointer; transition: background .2s; flex: none; margin-right: 6px; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .25s var(--ease); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(14px); }
+.side-foot { margin-top: auto; padding: 24px 10px 0; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; font-size: 14px; }
+.linkbtn:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+.page { display: grid; grid-template-columns: minmax(0, 720px) 200px; gap: 48px; padding: 48px max(16px, env(safe-area-inset-right)) 96px 56px; justify-content: start; }
+.doc { min-width: 0; animation: enter .45s var(--ease); }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.doc h1 { font-size: clamp(32px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; margin: 0 0 12px; text-wrap: balance; }
+.lede { font-size: 20px; line-height: 1.6; color: var(--muted); margin: 0 0 40px; max-width: 60ch; text-wrap: pretty; }
+.doc h2 { font-size: 26px; letter-spacing: -0.02em; font-weight: 600; margin: 72px 0 6px; scroll-margin-top: 80px; }
+.doc h2 + .sub { margin: 0 0 12px; color: var(--muted); font-size: 16px; }
+.doc :not(pre) > code { font-size: .86em; padding: 2px 6px; color: var(--ink); border-radius: 5px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; }
+
+.atom { padding: 36px 0; border-top: 1px solid var(--line); }
+.atom:first-of-type { border-top: 0; padding-top: 8px; }
+.doc .atom h2 { display: flex; align-items: baseline; gap: 10px; font-size: 21px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 6px; }
+.atom p { margin: 0 0 18px; max-width: 62ch; font-size: 18px; line-height: 1.75; color: var(--ink); text-wrap: pretty; }
+.task { display: flex; gap: 12px; align-items: baseline; margin: 16px 0 0; padding: 12px 16px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 16px; max-width: 68ch; }
+.task b { font-weight: 600; color: var(--accent); flex: none; }
+
+.code { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font-size: 15px; line-height: 1.65; tab-size: 4; }
+.code .tools { display: flex; gap: 6px; justify-content: flex-end; padding: 0 8px 8px; }
+.code .tools .btn { height: 28px; padding: 0 10px; font-size: 13px; background: var(--raised); }
+.tk-kw { color: var(--kw); } .tk-str { color: var(--str); } .tk-num { color: var(--num); } .tk-com { color: var(--com); font-style: italic; } .tk-fn { color: var(--fn); }
+
+.combo { padding: 28px 0; border-top: 1px solid var(--line); }
+.combo h3 { font-size: 19px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; }
+.combo p { margin: 0 0 14px; max-width: 62ch; font-size: 17.5px; line-height: 1.7; }
+.uses { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.uses a { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line-strong); font: 12.5px/1 var(--mono); text-decoration: none; color: var(--muted); transition: border-color .15s, color .15s, background .15s; }
+.uses a:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.uses .plus { color: var(--faint); font-size: 12px; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 72px; }
+.pager a, .pager span { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; transition: border-color .15s; }
+.pager a:hover { border-color: var(--faint); }
+.pager small { color: var(--muted); font-size: 13px; }
+.pager strong { font-weight: 500; }
+.pager .next { text-align: right; grid-column: 2; }
+.pager span { color: var(--muted); }
+
+.toc { position: sticky; top: 104px; align-self: start; font-size: 14px; }
+.toc h2 { font-size: 13px; font-weight: 500; margin: 0 0 10px; }
+.toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; border-left: 1px solid var(--line); }
+.toc a { display: block; padding-left: 12px; margin-left: -1px; border-left: 1px solid transparent; color: var(--muted); text-decoration: none; transition: color .15s, border-color .15s; }
+.toc a:hover { color: var(--ink); }
+.toc a.on { color: var(--ink); border-left-color: var(--ink); }
+
+.note { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); font-size: 15px; margin: 0 0 32px; }
+.note .btn { margin-left: auto; }
+.note > svg { width: 16px; height: 16px; color: var(--accent); }
+.empty { padding: 72px 0; display: grid; gap: 14px; justify-items: start; }
+.empty svg { width: 28px; height: 28px; color: var(--faint); }
+.empty h1 { margin: 0; }
+.empty p { margin: 0; color: var(--muted); max-width: 52ch; }
+.skeleton { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--surface), var(--line), var(--surface)); background-size: 200% 100%; animation: sk 1.2s linear infinite; margin: 10px 0; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* ---------- úkoly ---------- */
+.exs { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: ex; }
+.ex { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; padding: 24px 0; border-top: 1px solid var(--line); counter-increment: ex; }
+.ex:first-child { border-top: 0; }
+.check { width: 28px; height: 28px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--raised); display: grid; place-items: center; cursor: pointer; color: transparent; transition: background .2s, border-color .2s, color .2s, transform .15s var(--ease); }
+.check:hover { border-color: var(--accent); }
+.check:active { transform: scale(.92); }
+.check svg { width: 16px; height: 16px; }
+.ex.done .check { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.ex-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ex h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.ex h3::before { content: counter(ex) ". "; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ex.done h3 { color: var(--muted); }
+.level { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.level i { display: inline-flex; gap: 2px; align-items: flex-end; }
+.level i b { width: 4px; border-radius: 1px; background: var(--line-strong); }
+.level i b:nth-child(1) { height: 6px; } .level i b:nth-child(2) { height: 9px; } .level i b:nth-child(3) { height: 12px; }
+.level[data-l="1"] i b:nth-child(-n+1), .level[data-l="2"] i b:nth-child(-n+2), .level[data-l="3"] i b { background: var(--ink); }
+.ex p { margin: 6px 0 12px; max-width: 62ch; font-size: 17.5px; line-height: 1.7; text-wrap: pretty; }
+.ex-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ex-actions .btn { height: 32px; font-size: 13.5px; }
+.ex details { margin-top: 12px; }
+.ex details > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 500; color: var(--accent); border-radius: 6px; }
+.ex details > summary::-webkit-details-marker { display: none; }
+.ex details > summary svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+.ex details[open] > summary svg { transform: rotate(90deg); }
+.ex .hint { margin: 8px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 15.5px; max-width: 66ch; }
+.ex .solution { margin-top: 10px; }
+.ex .solution > summary { color: var(--warn); }
+.nav .count { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav .count.full { color: var(--ok); }
+
+/* ---------- poznámky učitele ---------- */
+.notes { position: fixed; z-index: 25; top: 56px; right: 0; bottom: 0; width: min(420px, 100vw); overflow-y: auto; background: var(--raised); border-left: 1px solid var(--line); box-shadow: var(--shadow); padding: 24px 24px max(32px, env(safe-area-inset-bottom)); transform: translateX(102%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; font-size: 15.5px; }
+.notes.on { transform: none; visibility: visible; transition: transform .4s var(--ease); }
+.notes-head { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.notes-head h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin: 0 auto 0 0; }
+.notes .goal { color: var(--muted); margin: 0 0 24px; }
+.notes h3 { font-size: 14px; font-weight: 600; margin: 24px 0 10px; color: var(--ink); }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.flow { list-style: none; padding: 0 !important; gap: 0 !important; border-left: 1px solid var(--line); margin-left: 6px !important; }
+.flow li { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 6px 0 6px 16px; }
+.flow li::before { content: ""; position: absolute; left: -4px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--raised); border: 1.5px solid var(--accent); }
+.flow time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+.flow-total { font-size: 13.5px; color: var(--muted); margin: 8px 0 0 6px; }
+.notes details { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.notes details > summary { cursor: pointer; font-weight: 500; }
+.notes details p { margin: 6px 0 0; color: var(--muted); }
+.notes :not(pre) > code { font-size: .88em; padding: 1px 4px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+.icon-btn { width: 36px; padding: 0; }
+
+/* ---------- playground ---------- */
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / .28); opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.play { position: fixed; z-index: 31; top: 0; right: 0; bottom: 0; width: min(720px, 100vw); display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-left: 1px solid var(--line); box-shadow: var(--shadow); transform: translateX(102%); transition: transform .45s var(--ease); visibility: hidden; padding-bottom: env(safe-area-inset-bottom); }
+.play.on { transform: none; visibility: visible; }
+.play-head { display: flex; align-items: center; gap: 8px; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px 20px; border-bottom: 1px solid var(--line); }
+.play-title { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.btn-run { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn-run:hover { background: var(--accent); border-color: var(--accent); opacity: .9; }
+.btn-run kbd { color: inherit; border-color: color-mix(in srgb, var(--on-accent) 40%, transparent); opacity: .85; }
+.pane-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 20px; font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--surface); }
+.pane-bar span { margin-right: auto; }
+.task-bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--line); background: var(--accent-soft); font-size: 15px; }
+.task-bar[hidden] { display: none; }
+.task-bar span { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-bar .done-mark { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 500; font-size: 14px; }
+.task-bar .done-mark svg { width: 15px; height: 15px; }
+.task-bar .done-mark[hidden] { display: none; }
+.task-bar .save-err { font-style: normal; font-size: 14px; color: var(--warn); white-space: nowrap; }
+.task-bar .save-err[hidden] { display: none; }
+.console .pass { color: var(--ok); font-family: var(--font); } .console .fail { color: var(--err); font-family: var(--font); }
+.console .result { display: block; margin-top: 10px; padding: 12px 14px; border-radius: 8px; font: 500 15.5px/1.5 var(--font); white-space: normal; }
+.console .result.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ink); }
+.console .result .next-task { display: flex; width: fit-content; margin-top: 10px; }
+.console .result .next-task svg { width: 14px; height: 14px; }
+.console .result.no { background: color-mix(in srgb, var(--err) 12%, transparent); color: var(--ink); }
+span.check { cursor: default; }
+span.check:hover { border-color: var(--line-strong); }
+.ex.done span.check:hover { border-color: var(--ok); }
+.pane-bar .btn { height: 26px; padding: 0 8px; font-size: 12.5px; }
+.editor { flex: 1 1 58%; min-height: 160px; display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; background: var(--paper); }
+.gutter { padding: 16px 10px 16px 20px; font: 15px/1.65 var(--mono); color: var(--faint); text-align: right; white-space: pre; user-select: none; overflow: hidden; font-variant-numeric: tabular-nums; }
+.edit-wrap { position: relative; overflow: hidden; }
+.edit-wrap pre, #code { margin: 0; padding: 16px 20px 16px 6px; font: 15px/1.65 var(--mono); tab-size: 4; white-space: pre; border: 0; }
+.edit-wrap pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--ink); }
+#code { position: relative; width: 100%; height: 100%; resize: none; outline: none; background: transparent; color: transparent; caret-color: var(--accent); overflow: auto; }
+.ac { position: absolute; z-index: 3; min-width: 200px; max-width: 320px; margin: 0; padding: 4px; list-style: none; background: var(--raised); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--shadow); font: 14px/1.4 var(--mono); }
+.ac[hidden] { display: none; }
+.ac li { display: flex; align-items: baseline; gap: 12px; padding: 5px 8px; border-radius: 5px; cursor: pointer; color: var(--ink); }
+.ac li span { margin-left: auto; font: 12px var(--font); color: var(--muted); }
+.ac li[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.ac-help { padding: 4px 8px 2px; font: 12px var(--font); color: var(--muted); border-top: 1px solid var(--line); margin-top: 4px; }
+#code::selection { background: var(--sel); color: transparent; }
+.console-wrap { flex: 1 1 42%; min-height: 120px; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.console { flex: 1; overflow: auto; padding: 14px 20px; background: var(--surface); font: 14.5px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.console .hint { color: var(--muted); font-family: var(--font); } .console .err { color: var(--err); } .console .done { color: var(--ok); font-family: var(--font); font-size: 13.5px; } .console .in { color: var(--accent); }
+.pyerr { display: block; margin: 10px 0 0; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--err) 8%, transparent); border: 1px solid color-mix(in srgb, var(--err) 28%, transparent); white-space: pre-wrap; font: 14px/1.6 var(--mono); color: var(--muted); }
+.pyerr .src { display: block; margin: 2px 0 6px; padding-left: 16px; color: var(--ink); }
+.pyerr .src i { font-style: normal; color: var(--faint); margin-right: 10px; }
+.pyerr .msg { display: block; color: var(--ink); }
+.pyerr .msg b { color: var(--err); font-weight: 600; }
+.console .tip b { font-weight: 600; }
+.got { display: block; margin-top: 10px; font: 14px/1.5 var(--font); color: var(--muted); }
+.got pre { margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); font: 14px/1.55 var(--mono); white-space: pre-wrap; max-height: 180px; overflow: auto; }
+.console .tip { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); font: 15px/1.5 var(--font); white-space: normal; }
+.console input { font: inherit; background: transparent; color: var(--accent); border: 0; border-bottom: 1.5px solid var(--accent); outline: none; width: 50%; caret-color: var(--accent); }
+#turtle { background: #fff; border-top: 1px solid var(--line); overflow: auto; max-height: 45%; }
+#turtle canvas { display: block; }
+
+/* ---------- dialog, toast ---------- */
+dialog { border: 1px solid var(--line); border-radius: 14px; padding: 24px; width: min(380px, calc(100vw - 32px)); background: var(--raised); color: var(--ink); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgb(0 0 0 / .32); backdrop-filter: blur(2px); }
+dialog[open] { animation: pop .3s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+dialog h2 { font-size: 18px; margin: 0 0 4px; font-weight: 600; letter-spacing: -0.01em; }
+dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+dialog form { display: grid; gap: 10px; }
+dialog .acct-label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 500; }
+dialog .acct-msg { margin: 6px 0 0; color: var(--warn); }
+dialog .acct-msg:empty { display: none; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+
+.toast { position: fixed; z-index: 60; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 500; box-shadow: var(--shadow); transition: opacity .3s var(--ease), transform .45s var(--ease); pointer-events: none; max-width: calc(100vw - 32px); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.toast svg { width: 16px; height: 16px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .page { grid-template-columns: minmax(0, 720px); padding-left: 48px; }
+  .toc { display: none; }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .menu-btn { display: inline-flex; }
+  .side { position: fixed; z-index: 32; top: 0; left: 0; bottom: 0; height: auto; width: min(300px, 86vw); background: var(--paper); padding-top: max(20px, env(safe-area-inset-top)); transform: translateX(-102%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; box-shadow: var(--shadow); }
+  .side.on { transform: none; visibility: visible; transition: transform .4s var(--ease); }
+  .page { padding: 32px max(16px, env(safe-area-inset-right)) 80px max(16px, env(safe-area-inset-left)); }
+}
+@media (max-width: 720px) {
+  .play { top: auto; left: 0; width: 100vw; height: 88dvh; border-radius: 14px 14px 0 0; transform: translateY(102%); }
+  .top .label { display: none; }
+  .top kbd, .play kbd, .top .teacher-pill { display: none; }
+  .play .label { display: none; }
+  .play-head { padding-left: 16px; }
+  .play-title { font-size: 16px; gap: 8px; }
+  .brand { white-space: nowrap; }
+  .top { gap: 6px; }
+  .doc h2 { margin-top: 48px; }
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { grid-column: 1; }
+  .lede { font-size: 17px; }
+}
+/* ---------- účet a žebříček ---------- */
+.seg { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 14px; border-radius: 9px; background: var(--surface); border: 1px solid var(--line); justify-self: start; }
+form .seg { margin: 0; }
+.seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: 500 14px var(--font); cursor: pointer; }
+.seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .1); }
+.badge { width: 20px; height: 20px; flex: none; }
+.badge.gold { color: var(--gold); } .badge.silver { color: var(--silver); } .badge.bronze { color: var(--bronze); }
+.badge.done { color: var(--muted); } .badge.aktivita { color: var(--accent); }
+.pod-name .badge { width: 24px; height: 24px; vertical-align: -5px; margin-right: 6px; }
+.legend { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 14px; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ranks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ranks > li { border-bottom: 1px solid var(--line); }
+.rank-row { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 72px 16px; gap: 16px; align-items: center; padding: 14px 8px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 17px var(--font); text-align: left; cursor: pointer; transition: background .15s; }
+.rank-row:hover { background: var(--surface); }
+.rank-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rank-row .rk { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rk.p1 { color: var(--gold); font-weight: 600; }
+.rk.p2 { color: var(--silver); font-weight: 600; }
+.rk.p3 { color: var(--bronze); font-weight: 600; }
+.shelf svg:not(.badge) { width: 16px; height: 16px; color: var(--ok); }
+.rank-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-row .you { margin-left: 8px; font-size: 13px; color: var(--accent); font-weight: 500; }
+.rank-row .pts { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rank-row .pts small { margin-left: 3px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.rank-row > svg { width: 16px; height: 16px; color: var(--faint); transition: transform .25s var(--ease); }
+.rank-row[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.ranks > li.me .rank-row { background: var(--accent-soft); }
+.shelf { display: flex; gap: 12px; align-items: center; }
+.shelf span { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rank-more { display: grid; gap: 14px; padding: 4px 8px 20px 64px; }
+.rank-more[hidden] { display: none; }
+.badge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.badge-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.badge-list time { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge-list .linkbtn { font-size: 13px; }
+.rank-more .none { margin: 0; color: var(--muted); font-size: 15px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools .field { flex: 1 1 220px; height: 36px; font-size: 15px; }
+.tools .btn-danger { color: var(--err); }
+@media (max-width: 720px) {
+  .rank-row { grid-template-columns: 28px minmax(0, 1fr) 56px 16px; gap: 10px; }
+  .rank-row .shelf { display: none; }
+  .rank-more { padding-left: 8px; }
+}
+/* ---------- docházka (jen učitel) ---------- */
+.att-wrap { container-type: inline-size; overflow-x: auto; margin: 0 0 56px; border-top: 1px solid var(--line); }
+.att { border-collapse: separate; border-spacing: 0; font-size: 15px; }
+.att th, .att td { border-bottom: 1px solid var(--line); padding: 6px 3px; text-align: center; white-space: nowrap; }
+.att thead th { padding: 12px 3px 8px; color: var(--muted); font-size: 12px; font-weight: 400; vertical-align: bottom; }
+.att thead th b { display: block; color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.att .today { background: var(--accent-soft); }
+.att thead .today b { color: var(--accent); }
+.att .who { position: sticky; left: 0; z-index: 1; background: var(--paper); text-align: left; padding: 6px 16px 6px 0; min-width: 210px; }
+.att thead .who { color: var(--muted); font-size: 13px; }
+.att .sum { padding-left: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.att-who { display: grid; gap: 2px; width: 100%; padding: 6px 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 15px var(--font); text-align: left; cursor: pointer; }
+.att-who:hover { background: var(--surface); }
+.att-who:focus-visible, .att-c:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.att-who small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.att-c { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--faint); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.att-c:hover { border-color: var(--line-strong); }
+.att-c svg { width: 16px; height: 16px; }
+.att-c[data-state="p"] { border-color: transparent; color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); }
+.att-c[data-state="o"] { border-color: transparent; color: var(--warn); background: color-mix(in srgb, var(--warn) 17%, transparent); }
+.att-c[data-state="n"] { border-color: transparent; color: var(--err); background: color-mix(in srgb, var(--err) 13%, transparent); }
+.att-c.sug { border: 1px dashed var(--ok); color: var(--ok); }
+.att-more td { text-align: left; white-space: normal; padding: 4px 0 20px; }
+.att-more[hidden] { display: none; }
+.att-more .inner { position: sticky; left: 0; display: grid; gap: 10px; max-width: min(760px, 100cqw); }
+.att-more p { margin: 0; }
+.att-more .att-form { margin: 0; }
+.att-more a { color: var(--accent); }
+.att-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 2fr) auto; gap: 8px; max-width: 760px; margin: 0 0 12px; }
+.att-form[data-att-form$="_date"] { grid-template-columns: minmax(0, 220px) auto; }
+@media (max-width: 720px) {
+  .att-form, .att-form[data-att-form$="_date"] { grid-template-columns: 1fr; }
+  .att .who { min-width: 136px; max-width: 136px; white-space: normal; }
+}
+.att-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.att-form .field { height: 40px; font-size: 15px; }
+.att-form .btn { align-self: end; height: 40px; }
+.att-legend svg { width: 16px; height: 16px; }
+.att-legend [data-state="p"] svg { color: var(--ok); }
+.att-legend [data-state="o"] svg { color: var(--warn); }
+.att-legend [data-state="n"] svg { color: var(--err); }
+/* ---------- opakování: seznam v sekci ---------- */
+.quizzes { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.quizzes > li { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.quizzes h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.quizzes p { margin: 0; color: var(--muted); font-size: 16px; }
+.quizzes .q-meta { font-size: 14px; font-variant-numeric: tabular-nums; }
+.quizzes .winner b { color: var(--ink); font-weight: 600; }
+.q-act { grid-row: 1 / span 4; grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--ok); }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* ---------- opakování: hra přes celou obrazovku ---------- */
+.stage { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); animation: enter .4s var(--ease); }
+.stage[hidden] { display: none; }
+.stage-top { flex: none; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.stage-top strong { font-weight: 600; }
+.stage-step { color: var(--muted); font-variant-numeric: tabular-nums; }
+.stage-me { margin-left: auto; display: inline-flex; align-items: baseline; gap: 10px; color: var(--muted); }
+.stage-me b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stage-me + .btn { margin-left: 4px; }
+.stage-timer { flex: none; height: 4px; background: var(--line); }
+.stage-timer i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 1)); }
+.stage-timer.low i { background: var(--err); }
+.stage-body:focus { outline: none; }
+.stage-body { flex: 1; overflow-y: auto; display: grid; justify-items: center; align-content: start; padding: clamp(24px, 6vh, 72px) 20px 56px; }
+.st { width: min(960px, 100%); display: grid; gap: 24px; animation: enter .45s var(--ease); }
+.st-center { justify-items: center; text-align: center; padding-top: 6vh; }
+.st-h { margin: 0; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
+.st-p { margin: 0; color: var(--muted); font-size: 18px; max-width: 56ch; text-wrap: pretty; }
+.st-p b { color: var(--ink); font-weight: 600; }
+.st-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; }
+.st-actions .st-p { margin-right: auto; }
+.st-center .st-actions { justify-content: center; }
+.stage.screen [data-quiz-act], .stage.screen .peek { display: none; }
+/* Projekce: čitelná i ze zadní lavice. */
+.stage.screen .stage-top { height: 68px; font-size: 20px; }
+.stage.screen .st-p { font-size: 24px; }
+.stage.screen .opt { font-size: 24px; min-height: 92px; }
+.stage.screen .names { font-size: 22px; }
+.big-label { margin: -12px 0 0; color: var(--muted); font-size: 18px; }
+.stage.screen .big-label { font-size: 24px; }
+.stage.screen .names button { pointer-events: none; }
+.peek { display: inline-flex; align-items: center; height: 52px; padding: 0 16px; border-radius: 10px; background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); font: 600 17px var(--font); }
+.btn-xl { height: 52px; padding: 0 24px; font-size: 17px; border-radius: 10px; }
+.join-err { margin: 0; min-height: 1.5em; color: var(--err); font-size: 15px; }
+.big-count { font-size: clamp(64px, 10vw, 112px); line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.names li, .names button { padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font: 500 17px var(--font); color: var(--ink); animation: pop .35s var(--ease); }
+.names li:has(button) { padding: 0; border: 0; background: none; }
+.names button { cursor: pointer; }
+.names button:hover { border-color: var(--err); color: var(--err); text-decoration: line-through; }
+.names li.me { border-color: var(--accent); color: var(--accent); }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } }
+.join-url { font: 500 clamp(20px, 2.6vw, 28px) var(--font); letter-spacing: -0.01em; }
+.join-url b { color: var(--accent); font-weight: 600; }
+
+.st-qhead { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; }
+.sec { flex: none; width: 60px; height: 60px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; font: 600 24px var(--font); font-variant-numeric: tabular-nums; }
+.sec.low { color: var(--err); border-color: var(--err); }
+.stage .code { margin: 0; }
+.stage .code pre { font-size: clamp(17px, 2vw, 21px); line-height: 1.6; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opt { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); font: 500 19px/1.35 var(--font); text-align: left; cursor: pointer; transition: border-color .15s, background .15s, opacity .25s, transform .1s; }
+.opt:hover:not(:disabled) { border-color: var(--ink); }
+.opt:active:not(:disabled) { transform: translateY(1px); }
+.opt:disabled { cursor: default; }
+.opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt .key { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); font: 600 14px var(--mono); color: var(--muted); transition: background .15s, color .15s; }
+.opt code { font: 500 18px var(--mono); }
+.opt .key svg { width: 16px; height: 16px; }
+.opts.picked .opt:not(.sel), .opts.over .opt { opacity: .5; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .key { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.opts.revealed .opt:not(.right) { opacity: .5; }
+.opt.right { opacity: 1; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.opt.right .key { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.opt .n { margin-left: auto; padding-left: 12px; font: 600 17px var(--font); font-variant-numeric: tabular-nums; color: var(--muted); }
+.opt .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: .3; transform-origin: left; transform: scaleX(var(--w)); animation: grow .7s var(--ease) both; }
+@keyframes grow { from { transform: scaleX(0); } }
+.verdict { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.verdict .st-h { font-size: clamp(36px, 6vw, 64px); }
+.verdict.ok .st-h { color: var(--ok); }
+.verdict.no .st-h { color: var(--err); }
+.gain { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ok); }
+.board { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.board li { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 16px; align-items: baseline; padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: 18px; animation: enter .4s var(--ease) both; animation-delay: calc(var(--i) * 50ms); }
+.board .rk { color: var(--muted); font-variant-numeric: tabular-nums; }
+.board .nm { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .plus { color: var(--ok); font-size: 15px; font-variant-numeric: tabular-nums; }
+.board b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.board li.me { background: var(--accent-soft); border-radius: 8px; }
+
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 240px)); justify-content: center; align-items: end; gap: 12px; padding-top: 12px; }
+.pod { display: grid; gap: 6px; text-align: center; }
+.pod-name, .pod-score { opacity: 0; animation: fadein .5s var(--ease) forwards; animation-delay: calc(var(--d) + .6s); }
+.pod-name { font-weight: 600; font-size: clamp(17px, 2.4vw, 26px); letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pod-score { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.pod-block { height: var(--h); border-radius: 12px 12px 0 0; border: 1px solid var(--line-strong); border-bottom: 0; background: var(--surface); display: grid; justify-items: center; align-content: start; padding-top: 18px; font: 600 clamp(36px, 5vw, 60px)/1 var(--font); color: var(--muted); transform-origin: bottom; animation: rise .9s var(--ease) both; animation-delay: var(--d); }
+.p1 .pod-block { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.p1 { --h: clamp(150px, 30vh, 260px); --d: .7s; }
+.p2 { --h: clamp(110px, 21vh, 180px); --d: .35s; }
+.p3 { --h: clamp(80px, 15vh, 130px); --d: 0s; }
+.pod.me .pod-block { outline: 2px solid var(--accent); outline-offset: 3px; }
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes fadein { to { opacity: 1; } }
+.rest { animation-delay: 1.3s; }
+
+@media (max-width: 720px) {
+  .quizzes > li { grid-template-columns: 1fr; }
+  .q-act { grid-row: auto; grid-column: 1; justify-content: flex-start; margin-top: 10px; }
+  .opts { grid-template-columns: 1fr; }
+  .opt { min-height: 60px; font-size: 17px; }
+  .stage-step { display: none; }
+  .join { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pod-name, .pod-score { opacity: 1; animation: none; }
+  .pod-block, .opt .bar, .board li { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.9-.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 5h11M2.5 11h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M6 4.5L2.5 8 6 11.5M10 4.5L13.5 8 10 11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-medal-1" viewBox="0 0 16 16"><path d="M5 1.5l2 4.6M11 1.5l-2 4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="10" r="4.6" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.4"/><text x="8" y="12.4" text-anchor="middle" font-size="6.4" font-weight="700" font-family="Geist, sans-serif" fill="currentColor">1</text></symbol>
+  <symbol id="i-medal-2" viewBox="0 0 16 16"><path d="M5 1.5l2 4.6M11 1.5l-2 4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="10" r="4.6" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.4"/><text x="8" y="12.4" text-anchor="middle" font-size="6.4" font-weight="700" font-family="Geist, sans-serif" fill="currentColor">2</text></symbol>
+  <symbol id="i-medal-3" viewBox="0 0 16 16"><path d="M5 1.5l2 4.6M11 1.5l-2 4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="10" r="4.6" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.4"/><text x="8" y="12.4" text-anchor="middle" font-size="6.4" font-weight="700" font-family="Geist, sans-serif" fill="currentColor">3</text></symbol>
+  <symbol id="i-done" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.3 8.2l1.8 1.8 3.6-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 16 16"><path d="M5 2.5h6v3.2a3 3 0 0 1-6 0zM5 3.5H3.2v.8A2.2 2.2 0 0 0 5 6.5M11 3.5h1.8v.8A2.2 2.2 0 0 1 11 6.5M8 8.7v2.6M5.5 13.5h5M6.3 11.3h3.4v2.2H6.3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 16 16"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 9.5l2.5 2.5L8 14.5M13 15h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div class="gate-box">
+    <svg class="lock" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="shackle" d="M20 30V20a12 12 0 0 1 24 0v10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <rect x="13" y="29" width="38" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle cx="32" cy="41" r="3" fill="currentColor"/><path d="M32 43v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1 id="gate-title">Python kroužek</h1>
+      <p>Přihlas se svým účtem z kroužku.</p>
+    </div>
+    <div class="gate-acct" id="gate-acct"></div>
+    <button class="linkbtn" id="gate-teacher">Jsem učitel</button>
+  </div>
+</div>
+
+<header class="top">
+  <button class="btn btn-ghost menu-btn" id="menu-btn" aria-label="Otevřít seznam sekcí" aria-controls="side" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+  <a class="brand" href="#"><svg><use href="#i-mark"/></svg>Python kroužek</a>
+  <span class="spacer"></span>
+  <span class="teacher-pill" id="teacher-pill" hidden>Režim učitele</span>
+  <button class="btn" id="open-notes" aria-controls="notes" aria-expanded="false" hidden><svg><use href="#i-notes"/></svg><span class="label">Poznámky</span> <kbd>N</kbd></button>
+  <button class="btn btn-ghost icon-btn" id="theme-btn" aria-label="Přepnout na tmavý režim"><svg><use href="#i-moon"/></svg></button>
+  <button class="btn" id="open-play" aria-label="Playground"><svg><use href="#i-code"/></svg><span class="label">Playground</span> <kbd>P</kbd></button>
+</header>
+
+<div class="shell">
+  <nav class="side" id="side" aria-label="Sekce">
+    <h2>Sekce</h2>
+    <ul class="nav" id="nav"></ul>
+    <div class="side-foot">
+      <button class="linkbtn" id="account-btn">Můj účet</button>
+      <button class="linkbtn" id="teacher-btn">Přihlásit učitele</button>
+    </div>
+  </nav>
+  <main class="page">
+    <article class="doc" id="doc">
+      <div class="skeleton" style="width:40%;height:34px"></div>
+      <div class="skeleton" style="width:80%"></div>
+      <div class="skeleton" style="width:65%"></div>
+    </article>
+    <aside class="toc" id="toc" aria-label="Na této stránce"></aside>
+  </main>
+</div>
+
+<aside class="notes" id="notes" aria-label="Poznámky pro učitele" aria-hidden="true">
+  <div class="notes-head"><h2 id="notes-title">Poznámky</h2><button class="btn btn-ghost icon-btn" id="close-notes" aria-label="Zavřít poznámky"><svg><use href="#i-close"/></svg></button></div>
+  <div id="notes-body"></div>
+</aside>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="play" id="play" aria-label="Playground" aria-hidden="true">
+  <div class="play-head">
+    <div class="play-title">Playground</div>
+    <button class="btn" id="stop" disabled aria-label="Zastavit"><svg><use href="#i-stop"/></svg><span class="label">Zastavit</span></button>
+    <button class="btn btn-run" id="run"><svg><use href="#i-play"/></svg>Spustit <kbd>Ctrl ↵</kbd></button>
+    <button class="btn btn-ghost icon-btn" id="close-play" aria-label="Zavřít Playground"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="task-bar" id="task-bar" hidden>
+    <span>Úkol: <b id="task-title"></b></span>
+    <em class="save-err" id="task-save" hidden>Neuloženo, zkouším znovu</em>
+    <span class="done-mark" id="task-done" hidden><svg aria-hidden="true"><use href="#i-check"/></svg>Splněno</span>
+    <button class="btn btn-primary" id="verify"><svg aria-hidden="true"><use href="#i-check"/></svg>Ověřit</button>
+  </div>
+  <div class="pane-bar"><span>Kód</span></div>
+  <div class="editor">
+    <div class="gutter" id="gutter" aria-hidden="true">1</div>
+    <div class="edit-wrap">
+      <pre id="hl" aria-hidden="true"></pre>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kód v Pythonu" role="combobox" aria-autocomplete="list" aria-controls="ac" aria-expanded="false"></textarea>
+      <ul class="ac" id="ac" role="listbox" aria-label="Návrhy" hidden></ul>
+    </div>
+  </div>
+  <div class="console-wrap">
+    <div class="pane-bar"><span>Výstup</span><button class="btn btn-ghost" id="clear-out">Vymazat</button></div>
+    <div class="console" id="out" aria-live="polite"><span class="hint">Napiš kód a zmáčkni Spustit.</span></div>
+  </div>
+  <div id="turtle" hidden aria-label="Kresba želvy"></div>
+</section>
+
+<dialog id="acct" aria-label="Účet žáka"></dialog>
+<dialog id="login">
+  <h2>Přihlášení učitele</h2>
+  <p>Učitel odemyká sekce. Žákům se odemknou hned, bez obnovení stránky.</p>
+  <form id="login-form">
+    <input class="field" id="login-pass" type="password" placeholder="Heslo učitele" aria-label="Heslo učitele" autocomplete="current-password" required>
+    <p class="msg" id="login-msg" role="alert"></p>
+    <div class="row">
+      <button class="btn" type="button" id="login-cancel">Zrušit</button>
+      <button class="btn btn-primary" type="submit" id="login-submit">Přihlásit</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stage-title" hidden>
+  <div class="stage-top">
+    <strong id="stage-title">Opakování</strong>
+    <span class="stage-step" id="stage-step"></span>
+    <span class="stage-me" id="stage-me"></span>
+    <button class="btn btn-ghost" id="stage-close">Zavřít</button>
+  </div>
+  <div class="stage-timer" id="stage-timer" hidden><i></i></div>
+  <div class="stage-body" id="stage-body" tabindex="-1"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" integrity="sha384-xKdsXwmsmIOznHB5nMknv/xlle/iCeNcEabalNUx5oSJIBHdxM1Qfnb50Y/w1zRU" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" integrity="sha384-b3ccRbwiT8uaTe6Waa6GHLF96Yp3wDxTEVKf885pMqeZUqj4hG2zY3rwMD7WmX1g" crossorigin="anonymous" defer></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+// Jednoduché zvýraznění Pythonu: komentáře, texty, čísla, klíčová slova, vestavěné funkce.
+const KW = "if|elif|else|while|for|in|def|return|import|from|break|continue|and|or|not|True|False|None|as|pass|with|try|except";
+const FN = "print|input|int|float|str|len|range|round|sum|min|max|abs|list";
+const TOKENS = new RegExp(`(#.*$)|([fF]?"(?:[^"\\\\\\n]|\\\\.)*"|[fF]?'(?:[^'\\\\\\n]|\\\\.)*')|\\b(\\d+(?:\\.\\d+)?)\\b|\\b(${KW})\\b|\\b(${FN})(?=\\()`, "gm");
+function highlight(src) {
+  let out = "", last = 0;
+  for (const m of src.matchAll(TOKENS)) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "num" : m[4] ? "kw" : "fn";
+    out += `<span class="tk-${cls}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+}
+
+// ---------- brána ----------
+// Brána = přihlášení k účtu žáka. Server bez přihlášení obsah nepošle (401).
+const gate = $("gate");
+let gateMode = "login", gateKind = "pin";
+function openGate() {
+  if (gate.hidden || gate.classList.contains("unlocked")) return;
+  gate.classList.add("unlocked");
+  setTimeout(() => gate.classList.add("opening"), 280);
+  setTimeout(() => { gate.hidden = true; gate.classList.remove("unlocked", "opening"); document.body.style.overflow = ""; }, 1000);
+}
+function showGate() {
+  if (!gate.hidden) return;
+  renderGate();
+  gate.hidden = false;
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => $("gate-nick")?.focus());
+}
+function renderGate() {
+  const reg = gateMode === "register", pin = gateKind === "pin";
+  const secret = reg && pin ? 'inputmode="numeric" maxlength="4" pattern="\\d{4}" placeholder="PIN, 4 číslice" aria-label="PIN"'
+    : reg ? 'minlength="8" placeholder="Heslo, aspoň 8 znaků" aria-label="Heslo"'
+    : 'placeholder="PIN nebo heslo" aria-label="PIN nebo heslo"';
+  $("gate-acct").innerHTML = `
+    <div class="seg" role="tablist" aria-label="Přihlásit nebo založit účet"><button type="button" role="tab" aria-selected="${!reg}" data-gate-mode="login">Mám účet</button><button type="button" role="tab" aria-selected="${reg}" data-gate-mode="register">Nový účet</button></div>
+    <form id="gate-form">
+      <input class="field" id="gate-nick" placeholder="Přezdívka" aria-label="Přezdívka" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required>
+      ${reg ? `<input class="field" id="gate-code" placeholder="Kód třídy od učitele" aria-label="Kód třídy" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <div class="seg" aria-label="Čím se budeš přihlašovat"><button type="button" aria-pressed="${pin}" data-gate-kind="pin">PIN</button><button type="button" aria-pressed="${!pin}" data-gate-kind="pass">Heslo</button></div>` : ""}
+      <input class="field" id="gate-secret" type="password" ${secret} autocomplete="${reg ? "new-password" : "current-password"}" required>
+      <button class="btn btn-primary btn-lg" id="gate-submit">${reg ? "Založit účet" : "Přihlásit"}</button>
+      <p class="msg" id="gate-msg" role="alert"></p>
+    </form>
+    ${reg ? '<p class="hint">Přezdívka bude vidět v žebříčku, nepiš celé skutečné jméno.</p>' : ""}`;
+}
+gate.addEventListener("click", (e) => {
+  const mode = e.target.closest("[data-gate-mode]"), kind = e.target.closest("[data-gate-kind]");
+  if (!mode && !kind) return;
+  const keep = { nick: $("gate-nick").value, code: $("gate-code")?.value };
+  if (mode) gateMode = mode.dataset.gateMode;
+  if (kind) gateKind = kind.dataset.gateKind;
+  renderGate();
+  $("gate-nick").value = keep.nick;
+  if ($("gate-code") && keep.code) $("gate-code").value = keep.code;
+  (kind ? $("gate-secret") : $("gate-nick")).focus();
+});
+gate.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const reg = gateMode === "register", btn = $("gate-submit");
+  btn.disabled = true;
+  try {
+    const r = await api(reg ? "/api/account/register" : "/api/account/login",
+      { nick: $("gate-nick").value.trim(), secret: $("gate-secret").value, code: $("gate-code")?.value.trim() });
+    student = r.nick;
+    $("account-btn").textContent = `Účet: ${student}`;
+    $("account-btn").hidden = false;
+    await loadProgress();
+    await load();
+    if (reg) toast(`Účet ${r.nick} je založený`);
+  } catch (err) {
+    const f = $("gate-secret");
+    f.classList.remove("bad"); void f.offsetWidth; f.classList.add("bad");
+    $("gate-msg").textContent = err.message;
+    f.select();
+    btn.disabled = false;
+  }
+});
+$("gate-teacher").addEventListener("click", () => openTeacherLogin());
+
+// ---------- data ----------
+let data = null, current = null, version = 0;
+const atomIndex = new Map();
+const taskIndex = new Map();   // id úkolu -> úkol
+const doneSet = new Set();
+let taskCode = {};   // kód úkolů přihlášeného žáka (ze serveru)
+const LEVELS = { 1: "Lehký", 2: "Střední", 3: "Těžký" };   // id atomu -> { topic, atom }
+
+async function load() {
+  const r = await fetch("/api/topics", { cache: "no-store" });
+  if (r.status === 401) { student = null; showGate(); return; }
+  if (!r.ok) throw new Error(r.status);
+  openGate();
+  listen();
+  const next = await r.json();
+  const before = data ? new Map(data.topics.map((t) => [t.id, t.unlocked])) : null;
+  const wasAdmin = data?.admin;
+  data = next; version = next.version;
+  atomIndex.clear();
+  for (const t of data.topics) for (const a of t.atoms || []) atomIndex.set(a.id, { topic: t, atom: a });
+  const fresh = before ? data.topics.filter((t) => t.unlocked && before.get(t.id) === false) : [];
+  $("teacher-pill").hidden = !data.admin;
+  $("open-notes").hidden = !data.admin;
+  if (!data.admin) closeNotes();
+  taskIndex.clear();
+  for (const t of data.topics) for (const x of t.tasks || []) taskIndex.set(x.id, x);
+  $("teacher-btn").textContent = data.admin ? "Odhlásit učitele" : "Přihlásit učitele";
+  // Celou stránku překreslit jen když je potřeba, ať se učiteli nezavírá rozkliknuté řešení.
+  const cur = data.topics.find((t) => t.id === current);
+  const lockedNow = !data.admin && before && cur && before.get(cur.id) && !cur.unlocked;
+  route(data.admin ? [] : fresh.map((t) => t.id), wasAdmin !== data.admin || lockedNow);
+  if (data.admin && cur && $("teacher-note")) $("teacher-note").innerHTML = teacherNote(cur);
+  if (fresh.length && !data.admin) toast(`Odemčeno: ${fresh.map((t) => t.title).join(", ")}`);
+  if (cur?.quizzes && $("quiz-list")) $("quiz-list").innerHTML = cur.quizzes.map(quizRow).join("");
+  if (before) {   // změna účtů nebo odznaků: obnovit přihlášení (reset PINu odhlásí) a žebříček
+    const was = student;
+    await refreshMe();
+    if (was !== student) accountChanged();
+    else if (current === "zebricek") renderBoard();
+    else if (current === "dochazka") renderAttendance();
+  }
+  for (const q of data.topics.flatMap((t) => t.quizzes || [])) {
+    const was = liveBefore.get(q.id);
+    if (!data.admin && q.live === "lobby" && was !== "lobby" && liveBefore.size) toast(`${q.title}: lobby je otevřené`);
+    liveBefore.set(q.id, q.live);
+  }
+  if (quizId) refreshQuiz();
+}
+
+function loadSafely() {
+  load().catch(() => {
+    $("doc").innerHTML = `<div class="empty">${icon("lock")}<h1>Obsah se nenačetl</h1><p>Server teď neodpovídá. Zkusím to znovu za pár sekund.</p></div>`;
+    setTimeout(loadSafely, 4000);
+  });
+}
+
+// Živé změny až po přihlášení: na 401 se EventSource zavře a znovu se nepřipojí.
+let es = null;
+function listen() {
+  if (es && es.readyState !== 2) return;
+  if (!("EventSource" in window)) { es = { readyState: 1 }; setInterval(loadSafely, 15000); return; }
+  es = new EventSource("/api/events");
+  es.addEventListener("state", (e) => {
+    try { if (JSON.parse(e.data).version !== version) loadSafely(); } catch {}
+  });
+  es.addEventListener("quiz", () => { if (quizId) refreshQuiz(); });
+}
+
+// ---------- vykreslení ----------
+function defaultTopic() {
+  const open = data.topics.filter((t) => t.unlocked && !t.quizzes);
+  return (open[open.length - 1] || data.topics[0]).id;
+}
+
+function route(freshIds = [], force = false) {
+  if (!data) return;
+  const page = decodeURIComponent(location.hash.slice(1));
+  if (page === "zebricek" || (page === "dochazka" && data.admin)) {
+    const changed = current !== page;
+    current = page;
+    renderNav(freshIds);
+    if (changed || force) { page === "zebricek" ? renderBoard() : renderAttendance(); renderNotes(); window.scrollTo({ top: 0 }); }
+    return;
+  }
+  const h = decodeURIComponent(location.hash.slice(1));
+  let topicId = data.topics.some((t) => t.id === h) ? h : null, atomId = null, anchor = null;
+  if (!topicId && h.startsWith("a-") && atomIndex.has(h.slice(2))) { atomId = h.slice(2); topicId = atomIndex.get(atomId).topic.id; }
+  // #ukoly-cykly, #spojeni-cykly: část sekce, funguje i po obnovení stránky
+  const part = h.match(/^(?:ukoly|spojeni)-(.+)$/);
+  if (!topicId && part && data.topics.some((t) => t.id === part[1])) { topicId = part[1]; anchor = h; }
+  // jiná kotva na aktuální stránce (#u-xxx, #c-xxx): sekci neměnit
+  if (!topicId && current && h && document.getElementById(h)) { topicId = current; anchor = h; }
+  if (!topicId) topicId = defaultTopic();
+  const changed = topicId !== current || freshIds.includes(topicId);
+  current = topicId;
+  renderNav(freshIds);
+  if (changed || force || !document.querySelector(".doc .atom, .doc .empty")) { renderDoc(); renderNotes(); }
+  const target = atomId ? "a-" + atomId : anchor;
+  if (target) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" }));
+  else if (changed) window.scrollTo({ top: 0 });
+}
+
+function renderNav(freshIds) {
+  $("nav").innerHTML = data.topics.map((t) => `
+    <li class="${t.unlocked ? "" : "locked"} ${freshIds.includes(t.id) ? "fresh" : ""}">
+      <a href="#${esc(t.id)}" ${t.id === current ? 'aria-current="page"' : ""}>
+        <span class="ico">${t.unlocked ? '<span class="dot"></span>' : icon("lock")}</span>${esc(t.title)}${progress(t)}
+      </a>
+      ${data.admin ? `<button class="switch" role="switch" aria-checked="${t.unlocked}" data-topic="${esc(t.id)}" aria-label="${t.unlocked ? "Zamknout" : "Odemknout"} ${esc(t.title)}"></button>` : ""}
+    </li>`).join("") + `<li class="nav-board"><a href="#zebricek" ${current === "zebricek" ? 'aria-current="page"' : ""}><span class="ico">${icon("trophy")}</span>Žebříček</a></li>`
+    + (data.admin ? `<li><a href="#dochazka" ${current === "dochazka" ? 'aria-current="page"' : ""}><span class="ico">${icon("cal")}</span>Docházka</a></li>` : "");
+}
+
+function teacherNote(t) {
+  return data.admin
+    ? (t.unlocked
+      ? `<div class="note">${icon("unlock")}<span>Žáci tuhle sekci vidí.</span><button class="btn" data-toggle="${esc(t.id)}" data-to="false">Zamknout</button></div>`
+      : `<div class="note">${icon("lock")}<span>Žáci tuhle sekci zatím nevidí.</span><button class="btn btn-primary" data-toggle="${esc(t.id)}" data-to="true">Odemknout žákům</button></div>`)
+    : "";
+}
+
+function codeBlock(src) {
+  return `<div class="code"><pre><code>${highlight(src)}</code></pre>
+    <div class="tools"><button class="btn" data-copy>${icon("copy")}Kopírovat</button><button class="btn" data-try>${icon("play")}Zkusit</button></div></div>`;
+}
+
+function usesHtml(uses) {
+  return `<ul class="uses" aria-label="Skládá pojmy">${uses.map((u, k) => {
+    const hit = atomIndex.get(u);
+    return `${k ? '<li class="plus" aria-hidden="true">+</li>' : ""}<li><a href="#a-${esc(u)}" title="${hit ? esc(hit.topic.title) : ""}">${esc(hit ? hit.atom.title : u)}</a></li>`;
+  }).join("")}</ul>`;
+}
+
+function renderDoc() {
+  const i = data.topics.findIndex((t) => t.id === current);
+  const t = data.topics[i];
+  const prev = data.topics[i - 1], next = data.topics[i + 1];
+  const pager = `<nav class="pager" aria-label="Další sekce">
+    ${prev ? (prev.unlocked || data.admin
+      ? `<a href="#${esc(prev.id)}"><small>Předchozí</small><strong>${esc(prev.title)}</strong></a>`
+      : `<span><small>Předchozí, zatím zamčeno</small><strong>${esc(prev.title)}</strong></span>`) : ""}
+    ${next ? (next.unlocked || data.admin
+      ? `<a class="next" href="#${esc(next.id)}"><small>Další</small><strong>${esc(next.title)}</strong></a>`
+      : `<span class="next"><small>Další, zatím zamčeno</small><strong>${esc(next.title)}</strong></span>`) : ""}
+  </nav>`;
+  document.title = `${t.title} · Python kroužek`;
+
+  if (!t.atoms) {
+    $("doc").innerHTML = `<div class="empty">${icon("lock")}<h1>${esc(t.title)}</h1>
+      <p>${esc(t.summary)}</p><p>Tahle sekce je zatím zamčená. Odemkne se na kroužku, stránku nemusíš obnovovat.</p></div>${pager}`;
+    $("toc").innerHTML = "";
+    return;
+  }
+
+  if (t.quizzes) {
+    $("doc").innerHTML = `<div id="teacher-note">${teacherNote(t)}</div><h1>${esc(t.title)}</h1><p class="lede">${inline(t.summary)}</p>
+      <ul class="quizzes" id="quiz-list">${t.quizzes.map(quizRow).join("")}</ul>${pager}`;
+    $("toc").innerHTML = "";
+    return;
+  }
+
+  const atoms = t.atoms.map((a) => `
+    <section class="atom" id="a-${esc(a.id)}">
+      <h2>${esc(a.title)}</h2>
+      <p>${inline(a.text)}</p>
+      ${a.code ? codeBlock(a.code) : ""}
+      ${a.task ? `<p class="task"><b>Zkus</b><span>${inline(a.task)}</span></p>` : ""}
+    </section>`).join("");
+
+  const combos = (t.combos || []).map((c) => `
+    <section class="combo" id="c-${esc(c.id)}">
+      <h3>${esc(c.title)}</h3>
+      ${usesHtml(c.uses)}
+      <p>${inline(c.text)}</p>
+      ${c.code ? codeBlock(c.code) : ""}
+    </section>`).join("");
+
+  const tasks = (t.tasks || []).map((x) => {
+    const done = doneSet.has(x.id);
+    return `
+    <li class="ex ${done ? "done" : ""}" id="u-${esc(x.id)}">
+      ${x.check
+        ? `<span class="check" role="img" aria-label="${done ? "Splněno" : "Zatím nesplněno"}" title="Splníš tlačítkem Ověřit v Playgroundu">${icon("check")}</span>`
+        : `<button class="check" data-check="${esc(x.id)}" aria-pressed="${done}" aria-label="Hotovo: ${esc(x.title)}">${icon("check")}</button>`}
+      <div>
+        <div class="ex-head"><h3>${esc(x.title)}</h3><span class="level" data-l="${x.level}"><i aria-hidden="true"><b></b><b></b><b></b></i>${LEVELS[x.level] || ""}</span></div>
+        ${x.uses ? usesHtml(x.uses) : ""}
+        <p>${inline(x.text)}</p>
+        <div class="ex-actions"><button class="btn" data-task="${esc(x.id)}">${icon("code")}Otevřít v Playgroundu</button></div>
+        ${x.hint ? `<details><summary>${icon("chev")}Nápověda</summary><p class="hint">${inline(x.hint)}</p></details>` : ""}
+        ${x.solution ? `<details class="solution"><summary>${icon("chev")}Řešení (vidí jen učitel)</summary>${codeBlock(x.solution)}</details>` : ""}
+      </div>
+    </li>`;
+  }).join("");
+
+
+
+  $("doc").innerHTML = `<div id="teacher-note">${teacherNote(t)}</div><h1>${esc(t.title)}</h1><p class="lede">${inline(t.summary)}</p>
+    ${atoms}
+    ${tasks ? `<h2 id="ukoly-${esc(t.id)}">Úkoly</h2><p class="sub">Od nejlehčího. Splníš je tlačítkem Ověřit v Playgroundu.</p><ol class="exs">${tasks}</ol>` : ""}
+    ${combos ? `<h2 id="spojeni-${esc(t.id)}">Spojení</h2><p class="sub">Úlohy, které skládají pojmy dohromady.</p>${combos}` : ""}
+    ${pager}`;
+  $("doc").style.animation = "none"; void $("doc").offsetWidth; $("doc").style.animation = "";
+
+  $("toc").innerHTML = `<h2>Na této stránce</h2><ul>${t.atoms.map((a) => `<li><a href="#a-${esc(a.id)}" data-spy="a-${esc(a.id)}">${esc(a.title)}</a></li>`).join("")}
+    ${tasks ? `<li><a href="#ukoly-${esc(t.id)}" data-spy="ukoly-${esc(t.id)}">Úkoly</a></li>` : ""}
+    ${combos ? `<li><a href="#spojeni-${esc(t.id)}" data-spy="spojeni-${esc(t.id)}">Spojení</a></li>` : ""}</ul>`;
+  spy();
+}
+
+// Zvýraznění aktuálního místa v obsahu vpravo.
+let spyObs = null;
+function spy() {
+  spyObs?.disconnect();
+  const links = [...document.querySelectorAll("[data-spy]")];
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  spyObs = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      links.forEach((l) => l.classList.toggle("on", l.dataset.spy === e.target.id));
+    }
+  }, { rootMargin: "-80px 0px -70% 0px" });
+  links.forEach((l) => { const el = document.getElementById(l.dataset.spy); if (el) spyObs.observe(el); });
+}
+
+// Odkaz #a-xxx v rámci stejné stránky jen posune, jinak přepne sekci.
+window.addEventListener("hashchange", () => { closeSide(); route(); });
+
+document.addEventListener("click", async (e) => {
+  const tryBtn = e.target.closest("[data-try]");
+  if (tryBtn) { if (currentTask) leaveTask(); openPlay(tryBtn.closest(".code").querySelector("pre").textContent); return; }
+  const copyBtn = e.target.closest("[data-copy]");
+  if (copyBtn) {
+    const pre = copyBtn.closest(".code").querySelector("pre");
+    try { await navigator.clipboard.writeText(pre.textContent); toast("Zkopírováno"); }
+    catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    return;
+  }
+  const chk = e.target.closest("[data-check]");
+  if (chk) {
+    const id = chk.dataset.check, on = !doneSet.has(id);
+    on ? doneSet.add(id) : doneSet.delete(id);
+    saveDone(id, on);
+    chk.setAttribute("aria-pressed", on);
+    chk.closest(".ex").classList.toggle("done", on);
+    renderNav([]);
+    return;
+  }
+  const taskBtn = e.target.closest("[data-task]");
+  if (taskBtn) {
+    const x = taskIndex.get(taskBtn.dataset.task);
+    if (x) openTask(x);
+    return;
+  }
+  const sw = e.target.closest(".switch[data-topic]");
+  if (sw) { setTopic(sw.dataset.topic, sw.getAttribute("aria-checked") !== "true"); return; }
+  const tg = e.target.closest("[data-toggle]");
+  if (tg) setTopic(tg.dataset.toggle, tg.dataset.to === "true");
+});
+
+// ---------- učitel ----------
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  let payload = {};
+  try { payload = await r.json(); } catch {}
+  if (!r.ok) throw new Error(payload.error || "Něco se pokazilo.");
+  return payload;
+}
+
+async function setTopic(id, unlocked) {
+  const t = data.topics.find((x) => x.id === id);
+  try {
+    await api("/api/admin/topic", { id, unlocked });
+    toast(`${unlocked ? "Odemčeno" : "Zamčeno"}: ${t.title}`);
+    await load();
+  } catch (err) { toast(err.message); }
+}
+
+const login = $("login");
+$("teacher-btn").addEventListener("click", async () => {
+  if (data?.admin) {
+    try { await api("/api/admin/logout"); toast("Odhlášeno"); await load(); } catch (err) { toast(err.message); }
+    return;
+  }
+  openTeacherLogin();
+});
+function openTeacherLogin() { $("login-msg").textContent = ""; $("login-pass").value = ""; login.showModal(); }
+$("login-cancel").addEventListener("click", () => login.close());
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-submit").disabled = true;
+  try {
+    await api("/api/admin/login", { password: $("login-pass").value });
+    login.close();
+    toast("Přihlášeno jako učitel");
+    await load();
+  } catch (err) {
+    $("login-msg").textContent = err.message;
+    $("login-pass").select();
+  } finally { $("login-submit").disabled = false; }
+});
+
+// ---------- boční panel na mobilu ----------
+const side = $("side"), scrim = $("scrim");
+function openSide() { side.classList.add("on"); scrim.classList.add("on"); $("menu-btn").setAttribute("aria-expanded", "true"); side.querySelector("a")?.focus(); }
+function closeSide() { if (!side.classList.contains("on")) return; side.classList.remove("on"); if (!play.classList.contains("on")) scrim.classList.remove("on"); $("menu-btn").setAttribute("aria-expanded", "false"); }
+$("menu-btn").addEventListener("click", openSide);
+
+// ---------- toast ----------
+let toastTimer;
+function toast(text) {
+  const el = $("toast");
+  el.innerHTML = `${icon("check")}<span>${esc(text)}</span>`;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2600);
+}
+
+// ---------- playground ----------
+const play = $("play"), code = $("code"), out = $("out"), gutter = $("gutter");
+let lastFocus = null;
+let currentTask = null;
+code.value = store.get("krouzek-code") ?? 'jmeno = input("Jak se jmenuješ? ")\nprint(f"Ahoj {jmeno}!")';
+
+function openPlay(src) {
+  if (typeof src === "string") { code.value = src; save(); }
+  lines();
+  lastFocus = document.activeElement;
+  play.classList.add("on"); play.setAttribute("aria-hidden", "false");
+  scrim.classList.add("on");
+  setTimeout(() => code.focus({ preventScroll: true }), 80);
+}
+function closePlay() {
+  if (!play.classList.contains("on")) return;
+  play.classList.remove("on"); play.setAttribute("aria-hidden", "true");
+  if (!side.classList.contains("on")) scrim.classList.remove("on");
+  lastFocus?.focus?.({ preventScroll: true });
+}
+$("open-play").addEventListener("click", () => { if (currentTask) leaveTask(); openPlay(); });
+
+// Každý úkol má vlastní kód: u žáka na serveru, u učitele v prohlížeči.
+function openTask(x) {
+  currentTask = x;
+  $("task-title").textContent = x.title;
+  $("task-bar").hidden = false;
+  $("verify").hidden = !x.check;
+  $("task-done").hidden = !doneSet.has(x.id);
+  $("verify").classList.toggle("btn-primary", !doneSet.has(x.id));
+  code.value = (student ? taskCode[x.id] : store.get("krouzek-task-" + x.id)) ?? (x.starter || `# ${x.title}\n# ${x.text.replace(/`/g, "")}\n\n`);
+  out.innerHTML = '<span class="hint">' + (x.check ? "Napiš program, vyzkoušej ho tlačítkem Spustit a pak zmáčkni Ověřit." : "Tenhle úkol si odškrtni sám v seznamu úkolů.") + "</span>";
+  openPlay();
+}
+function leaveTask() {
+  pushCode();
+  currentTask = null;
+  $("task-bar").hidden = true;
+  code.value = store.get("krouzek-code") ?? "";
+  out.innerHTML = "";
+}
+$("close-play").addEventListener("click", closePlay);
+scrim.addEventListener("click", () => { closePlay(); closeSide(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (!stage.hidden) return closeStage(); closePlay(); closeSide(); closeNotes(); }
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || login.open || !gate.hidden;
+  if (!typing && (e.key === "p" || e.key === "P") && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openPlay(); }
+});
+
+function save() {
+  if (currentTask && student) {
+    taskCode[currentTask.id] = code.value;
+    codeDirty = currentTask.id;
+    clearTimeout(codeTimer);
+    codeTimer = setTimeout(pushCode, 1000);
+    return;
+  }
+  store.set(currentTask ? "krouzek-task-" + currentTask.id : "krouzek-code", code.value);
+}
+function lines() {
+  gutter.textContent = Array.from({ length: code.value.split("\n").length }, (_, i) => i + 1).join("\n");
+  $("hl").innerHTML = highlight(code.value) + "\n";
+  syncScroll();
+}
+function syncScroll() { gutter.scrollTop = $("hl").scrollTop = code.scrollTop; $("hl").scrollLeft = code.scrollLeft; }
+$("clear-out").addEventListener("click", () => { out.innerHTML = ""; });
+code.addEventListener("input", () => { save(); lines(); suggest(); });
+
+// ---------- párové závorky a uvozovky ----------
+const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
+const CLOSERS = new Set([")", "]", "}", '"', "'"]);
+function autoPair(e) {
+  // AltGr (česká klávesnice) hlásí Ctrl+Alt, ten pustit dál
+  if ((e.ctrlKey || e.metaKey) && !e.altKey) return false;
+  const { selectionStart: a, selectionEnd: b, value: v } = code;
+  const prev = v[a - 1] || "", next = v[b] || "";
+  const done = () => { e.preventDefault(); save(); lines(); suggest(); return true; };
+  // smazat prázdný pár naráz: (|) → |
+  if (e.key === "Backspace" && a === b && PAIRS[prev] === next && next) {
+    code.setRangeText("", a - 1, a + 1, "end");
+    return done();
+  }
+  if (e.key.length !== 1) return false;
+  // zavírací znak, který už za kurzorem je, jen přeskočit
+  if (CLOSERS.has(e.key) && a === b && next === e.key) {
+    code.selectionStart = code.selectionEnd = a + 1;
+    e.preventDefault(); acClose(); return true;
+  }
+  const close = PAIRS[e.key];
+  if (!close) return false;
+  // označený text obalit: Ahoj → "Ahoj"
+  if (a !== b) {
+    code.setRangeText(e.key + v.slice(a, b) + close, a, b, "end");
+    code.setSelectionRange(a + 1, b + 1);
+    return done();
+  }
+  const isQuote = e.key === close;
+  // uvozovku nepárovat uprostřed slova (např. apostrof)
+  if (isQuote && (/\w/.test(prev) || /\w/.test(next))) return false;
+  if (!isQuote && /\w/.test(next)) return false;
+  code.setRangeText(e.key + close, a, b, "end");
+  code.selectionStart = code.selectionEnd = a + 1;
+  return done();
+}
+
+// ---------- našeptávač ----------
+// Jen to, co se na kroužku probírá; plus jména, která žák v programu sám vytvořil.
+const AC_WORDS = [
+  ["print", "funkce", "()"], ["input", "funkce", "()"], ["int", "funkce", "()"], ["str", "funkce", "()"],
+  ["float", "funkce", "()"], ["len", "funkce", "()"], ["range", "funkce", "()"], ["round", "funkce", "()"],
+  ["sum", "funkce", "()"], ["min", "funkce", "()"], ["max", "funkce", "()"], ["abs", "funkce", "()"],
+  ["if", "příkaz"], ["elif", "příkaz"], ["else", "příkaz"], ["while", "příkaz"], ["for", "příkaz"],
+  ["in", "příkaz"], ["def", "příkaz"], ["return", "příkaz"], ["import", "příkaz"], ["break", "příkaz"],
+  ["continue", "příkaz"], ["and", "příkaz"], ["or", "příkaz"], ["not", "příkaz"],
+  ["True", "hodnota"], ["False", "hodnota"], ["None", "hodnota"], ["random", "modul"], ["turtle", "modul"],
+];
+const AC_AFTER_DOT = {
+  random: ["randint", "choice", "shuffle", "random"],
+  turtle: ["Turtle", "done"],
+  "*": ["append", "upper", "lower", "split", "replace", "count", "forward", "backward", "left", "right",
+        "color", "speed", "penup", "pendown", "goto", "circle", "shape", "pensize"],
+};
+const ac = $("ac");
+let acItems = [], acIndex = 0, acStart = 0, charW = 0;
+
+function acClose() { ac.hidden = true; acItems = []; code.setAttribute("aria-expanded", "false"); code.removeAttribute("aria-activedescendant"); }
+
+function suggest() {
+  const pos = code.selectionStart;
+  const before = code.value.slice(0, pos);
+  const line = before.slice(before.lastIndexOf("\n") + 1);
+  // v komentáři a v textu v uvozovkách nenašeptávat
+  if (line.includes("#") || (line.split('"').length - 1) % 2 || (line.split("'").length - 1) % 2) return acClose();
+  const m = line.match(/([A-Za-z_]\w*)\.(\w*)$/) || line.match(/()([A-Za-z_]\w*)$/);
+  if (!m) return acClose();
+  const [, obj, word] = m;
+  if (!obj && word.length < 2) return acClose();
+  if (obj && !word.length) return acClose();
+  let pool;
+  if (obj) pool = (AC_AFTER_DOT[obj] || AC_AFTER_DOT["*"]).map((w) => [w, AC_AFTER_DOT[obj] ? "funkce" : "metoda", "()"]);
+  else {
+    const own = new Set(code.value.replace(/#.*$/gm, "").replace(/(["'])(?:\\.|(?!\1).)*\1/g, "").match(/\b[A-Za-z_]\w+\b/g) || []);
+    const known = new Set(AC_WORDS.map(([w]) => w));
+    pool = [...AC_WORDS, ...[...own].filter((w) => !known.has(w) && w !== word).map((w) => [w, "tvoje jméno"])];
+  }
+  acItems = pool.filter(([w]) => w.toLowerCase().startsWith(word.toLowerCase()) && w !== word).slice(0, 6);
+  if (!acItems.length) return acClose();
+  acStart = pos - word.length;
+  acIndex = 0;
+  renderAc(line.length - word.length, before.split("\n").length);
+}
+
+function renderAc(col, row) {
+  ac.innerHTML = acItems.map(([w, kind], i) =>
+    `<li id="ac-${i}" role="option" aria-selected="${i === acIndex}" data-i="${i}">${esc(w)}<span>${esc(kind)}</span></li>`).join("")
+    + '<li class="ac-help" role="presentation">Tab vloží · Esc zavře</li>';
+  if (!charW) { const ctx = document.createElement("canvas").getContext("2d"); ctx.font = getComputedStyle(code).font; charW = ctx.measureText("m").width; }
+  const cs = getComputedStyle(code), lh = parseFloat(cs.lineHeight);
+  const x = parseFloat(cs.paddingLeft) + col * charW - code.scrollLeft;
+  const y = parseFloat(cs.paddingTop) + row * lh - code.scrollTop + 4;
+  ac.hidden = false;
+  const maxX = code.clientWidth - ac.offsetWidth - 8;
+  ac.style.left = Math.max(4, Math.min(x, maxX)) + "px";
+  // když se pod kurzor nevejde, ukázat nad ním
+  ac.style.top = (y + ac.offsetHeight > code.clientHeight ? y - lh - ac.offsetHeight - 8 : y) + "px";
+  code.setAttribute("aria-expanded", "true");
+  code.setAttribute("aria-activedescendant", "ac-" + acIndex);
+}
+
+function acAccept(i = acIndex) {
+  const [w, , paren] = acItems[i];
+  code.setRangeText(w + (paren || ""), acStart, code.selectionStart, "end");
+  if (paren) code.selectionStart = code.selectionEnd = code.selectionStart - 1;  // kurzor do závorek
+  acClose(); save(); lines(); code.focus();
+}
+
+function acKey(e) {
+  if (ac.hidden) return false;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    acIndex = (acIndex + (e.key === "ArrowDown" ? 1 : acItems.length - 1)) % acItems.length;
+    ac.querySelectorAll("[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === acIndex));
+    code.setAttribute("aria-activedescendant", "ac-" + acIndex);
+    return true;
+  }
+  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); acAccept(); return true; }
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); acClose(); return true; }
+  if (e.key === "Enter" || e.key === "ArrowLeft" || e.key === "ArrowRight") acClose();
+  return false;
+}
+ac.addEventListener("mousedown", (e) => {
+  const li = e.target.closest("[data-i]");
+  if (li) { e.preventDefault(); acAccept(Number(li.dataset.i)); }
+});
+code.addEventListener("blur", acClose);
+code.addEventListener("click", acClose);
+code.addEventListener("scroll", () => { if (!ac.hidden) suggest(); });
+code.addEventListener("scroll", syncScroll);
+code.addEventListener("keydown", (e) => {
+  if (acKey(e)) return;
+  if (autoPair(e)) return;
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return; }
+  if (e.key === "Tab" && !e.shiftKey) {
+    e.preventDefault();
+    code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+    save(); lines();
+  } else if (e.key === "Enter") {
+    // zachová odsazení a po dvojtečce přidá 4 mezery
+    e.preventDefault();
+    const s = code.selectionStart, before = code.value.slice(0, s);
+    const line = before.slice(before.lastIndexOf("\n") + 1);
+    let ind = line.match(/^ */)[0];
+    if (/:\s*$/.test(line)) ind += "    ";
+    code.setRangeText("\n" + ind, s, code.selectionEnd, "end");
+    save(); lines();
+  }
+});
+
+function write(text, cls) {
+  const span = document.createElement("span");
+  if (cls) span.className = cls;
+  span.textContent = text;
+  out.appendChild(span);
+  out.scrollTop = out.scrollHeight;
+}
+
+let running = false, stopRequested = false, pendingInput = null;
+function askInput(prompt) {
+  if (prompt) write(prompt);
+  return new Promise((resolve) => {
+    const inp = document.createElement("input");
+    inp.setAttribute("aria-label", "Odpověď programu");
+    out.appendChild(inp);
+    inp.focus();
+    inp.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const v = inp.value;
+      inp.remove();
+      write(v + "\n", "in");
+      pendingInput = null;
+      resolve(v);
+    });
+    pendingInput = { inp, resolve };
+  });
+}
+
+// Python chyby česky, ať je jasné, co se stalo
+// Česká rada k chybě Pythonu. Hláška zůstává anglicky jako v opravdovém Pythonu.
+function hintFor(type, msg) {
+  let m;
+  switch (type) {
+    case "NameError":
+      m = msg.match(/name '(.+?)'/);
+      return `Python nezná jméno ${m ? `„${m[1]}“` : ""}. Je to překlep, nebo proměnnou používáš dřív, než ji vytvoříš?`;
+    case "SyntaxError":
+      return "Python nerozumí zápisu. Zkontroluj uvozovky, závorky a dvojtečku na konci if, for, while a def. Chyba bývá i o řádek výš.";
+    case "IndentationError":
+      return "Špatné odsazení. Řádky pod if, for, while a def musí být odsazené o 4 mezery, všechny stejně.";
+    case "TypeError":
+      if (/concatenate|unsupported operand/.test(msg)) return "Spojuješ text a číslo. Číslo převeď na text přes str(), nebo text na číslo přes int().";
+      if (/not callable/.test(msg)) return "Voláš se závorkami něco, co není funkce. Nepřepsal jsi třeba print proměnnou?";
+      return "Hodnota má jiný typ, než Python čeká (text místo čísla nebo naopak).";
+    case "ValueError":
+      m = msg.match(/: '(.*)'$/);
+      return m ? `int() dostal „${m[1]}“ a to není celé číslo.` : "Funkce dostala hodnotu, se kterou neumí pracovat.";
+    case "ZeroDivisionError": return "Dělíš nulou. To v matematice ani v Pythonu nejde.";
+    case "IndexError": return "Takový prvek v seznamu není. Pozor, počítá se od 0, poslední je seznam[-1].";
+    case "AttributeError":
+      m = msg.match(/attribute '(.+?)'/);
+      return `Tahle hodnota nemá ${m ? `„${m[1]}“` : "takovou metodu"}. Je to překlep v názvu?`;
+    case "KeyError": return "Takový klíč ve slovníku není.";
+    default: return "";
+  }
+}
+
+// Rozloží chybu ze Skulptu na typ, zprávu a číslo řádku.
+function pyErrorInfo(err) {
+  const text = String(err);
+  const type = err.tp$name || (text.match(/^(\w+)/) || [])[1] || "Error";
+  let msg = "";
+  try { msg = String(Sk.ffi.remapToJs(err.args)[0] ?? ""); } catch {}
+  if (!msg) msg = text.replace(/^\w+:\s*/, "");
+  msg = msg.replace(/ on line \d+$/, "");
+  const line = err.traceback?.[0]?.lineno ?? (Number((text.match(/on line (\d+)/) || [])[1]) || null);
+  return { type, msg, line };
+}
+
+// Výpis jako v Pythonu (Traceback → soubor a řádek → kód → typ: zpráva) a pod ním česká rada.
+function errorBlock(err, src) {
+  const { type, msg, line } = pyErrorInfo(err);
+  const wrap = document.createElement("span");
+  const block = document.createElement("span");
+  block.className = "pyerr";
+  const codeLine = line ? (src.split("\n")[line - 1] ?? "").trim() : "";
+  block.innerHTML =
+    (/SyntaxError|IndentationError/.test(type) ? "" : "Traceback (most recent call last):\n") +
+    (line ? `  File "main.py", line ${line}\n` : "") +
+    (codeLine ? `<span class="src"><i>${line}</i>${esc(codeLine)}</span>` : "") +
+    `<span class="msg"><b>${esc(type)}</b>: ${esc(msg)}</span>`;
+  wrap.appendChild(block);
+  const hint = hintFor(type, msg);
+  if (hint) {
+    const tip = document.createElement("span");
+    tip.className = "tip";
+    tip.innerHTML = `<b>Co to znamená:</b> ${esc(hint)}`;
+    wrap.appendChild(tip);
+  }
+  return wrap;
+}
+
+function run() {
+  if (running) return;
+  out.innerHTML = "";
+  if (typeof Sk === "undefined") { write("Python se ještě načítá nebo se nenačetl. Zkontroluj připojení a zkus to znovu.\n", "err"); return; }
+  const tdiv = $("turtle");
+  tdiv.innerHTML = "";
+  tdiv.hidden = !/\bturtle\b/.test(code.value);
+  Sk.TurtleGraphics = { target: "turtle", width: 600, height: 400 };
+  running = true; stopRequested = false;
+ 
+  $("run").disabled = true; $("stop").disabled = false;
+  Sk.configure({
+    output: (t) => write(t),
+    read: (f) => {
+      if (Sk.builtinFiles?.files[f] === undefined) throw new Error("Soubor nenalezen: " + f);
+      return Sk.builtinFiles.files[f];
+    },
+    inputfun: askInput,
+    inputfunTakesPrompt: true,
+    __future__: Sk.python3,
+    yieldLimit: 100,
+    execLimit: null,
+  });
+  Sk.misceval.asyncToPromise(
+    () => Sk.importMainWithBody("<stdin>", false, code.value, true),
+    { "*": () => { if (stopRequested) throw new Error("STOP"); } }
+  ).then(
+    () => { write("\nHotovo\n", "done"); },
+    (err) => {
+      if (stopRequested) { write("\nZastaveno\n", "err"); return; }
+     
+      out.appendChild(errorBlock(err, code.value));
+      out.scrollTop = out.scrollHeight;
+    }
+  ).finally(() => {
+    running = false; pendingInput = null;
+    $("run").disabled = false; $("stop").disabled = true;
+  });
+}
+$("run").addEventListener("click", run);
+$("stop").addEventListener("click", () => {
+  stopRequested = true;
+  if (pendingInput) { pendingInput.inp.remove(); pendingInput.resolve(""); }
+});
+
+// ---------- splněné úkoly (jen v tomto prohlížeči) ----------
+// Postup žáka je na serveru u účtu; učitel bez účtu si ho drží v prohlížeči.
+function saveDone(id, on) {
+  if (!student) return store.set("krouzek-done", JSON.stringify([...doneSet]));
+  api("/api/progress", { task: id, done: on }).catch(() => toast("Neuloženo. Zkontroluj připojení."));
+}
+async function loadProgress() {
+  doneSet.clear(); taskCode = {};
+  if (!student) {
+    try { JSON.parse(store.get("krouzek-done") || "[]").forEach((id) => doneSet.add(id)); } catch {}
+    return;
+  }
+  const r = await fetch("/api/progress", { cache: "no-store" });
+  if (!r.ok) return;
+  const p = await r.json();
+  p.done.forEach((id) => doneSet.add(id));
+  taskCode = p.code;
+  // Starý postup bez účtu: na sdíleném PC by patřil komukoli, proto pryč.
+  try { Object.keys(localStorage).filter((k) => k === "krouzek-done" || k === "krouzek-gate" || k === "krouzek-name" || k.startsWith("krouzek-task-")).forEach((k) => localStorage.removeItem(k)); } catch {}
+}
+let codeTimer = 0, codeDirty = null;
+function pushCode(keepalive = false) {
+  clearTimeout(codeTimer);
+  const id = codeDirty;
+  if (!id || !student) return;
+  codeDirty = null;
+  fetch("/api/progress", { method: "POST", keepalive, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: id, code: taskCode[id] }) })
+    .then((r) => { if (!r.ok) throw 0; $("task-save").hidden = true; })
+    .catch(() => { codeDirty = codeDirty || id; $("task-save").hidden = false; });
+}
+addEventListener("pagehide", () => pushCode(true));
+function progress(t) {
+  if (!t.unlocked || !t.tasks?.length || data.admin) return "";   // učitel úkoly neplní
+  const n = t.tasks.filter((x) => doneSet.has(x.id)).length;
+  return `<span class="count ${n === t.tasks.length ? "full" : ""}" aria-label="Hotovo ${n} z ${t.tasks.length}">${n}/${t.tasks.length}</span>`;
+}
+
+// ---------- poznámky učitele ----------
+const notesEl = $("notes");
+function renderNotes() {
+  const t = data?.topics.find((x) => x.id === current);
+  const n = t?.notes;
+  $("notes-title").textContent = t ? `Poznámky: ${t.title}` : "Poznámky";
+  if (!n) { $("notes-body").innerHTML = '<p class="goal">K této sekci poznámky nejsou.</p>'; return; }
+  const total = n.flow.reduce((s, [m]) => s + m, 0);
+  let at = 0;
+  $("notes-body").innerHTML = `
+    <p class="goal">${inline(n.goal)}</p>
+    <h3>Průběh</h3>
+    <ul class="flow">${n.flow.map(([m, text]) => { const from = at; at += m; return `<li><time>${from}–${at}′</time><span>${inline(text)}</span></li>`; }).join("")}</ul>
+    <p class="flow-total">Sekce zabere asi ${total} minut</p>
+    <h3>Co zdůraznit</h3><ul>${n.points.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>
+    <h3>Otázky pro třídu</h3>${n.ask.map((x) => `<details><summary>${inline(x.q)}</summary><p>${inline(x.a)}</p></details>`).join("")}
+    <h3>Na co pozor</h3><ul>${n.pitfalls.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>`;
+}
+function openNotes() { if (!data?.admin) return; notesEl.classList.add("on"); notesEl.setAttribute("aria-hidden", "false"); $("open-notes").setAttribute("aria-expanded", "true"); }
+function closeNotes() { if (!notesEl.classList.contains("on")) return; notesEl.classList.remove("on"); notesEl.setAttribute("aria-hidden", "true"); $("open-notes").setAttribute("aria-expanded", "false"); }
+$("open-notes").addEventListener("click", () => notesEl.classList.contains("on") ? closeNotes() : openNotes());
+$("close-notes").addEventListener("click", closeNotes);
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || login.open || !gate.hidden;
+  if (!typing && (e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey && data?.admin) {
+    e.preventDefault();
+    notesEl.classList.contains("on") ? closeNotes() : openNotes();
+  }
+});
+
+// ---------- světlý / tmavý režim ----------
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme || (darkQuery.matches ? "dark" : "light")) === "dark";
+function syncThemeBtn() {
+  const dark = isDark();
+  $("theme-btn").innerHTML = icon(dark ? "sun" : "moon");
+  $("theme-btn").setAttribute("aria-label", dark ? "Přepnout na světlý režim" : "Přepnout na tmavý režim");
+}
+$("theme-btn").addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  store.set("krouzek-theme", next);
+  syncThemeBtn();
+});
+darkQuery.addEventListener("change", syncThemeBtn);
+syncThemeBtn();
+
+// ---------- ověření úkolu ----------
+// Spustí program s testovacími vstupy (bez výzev z input) a vrátí jen to, co vypsal print.
+function runQuiet(src, inputs) {
+  let text = "", i = 0;
+  Sk.configure({
+    output: (t) => { text += t; },
+    read: (f) => {
+      if (Sk.builtinFiles?.files[f] === undefined) throw new Error("Soubor nenalezen: " + f);
+      return Sk.builtinFiles.files[f];
+    },
+    inputfun: () => {
+      if (i >= inputs.length) throw new Sk.builtin.RuntimeError("Program se ptal na víc vstupů, než test čekal.");
+      return inputs[i++];
+    },
+    inputfunTakesPrompt: true,
+    __future__: Sk.python3,
+    yieldLimit: 100,
+    execLimit: 5000,
+  });
+  return Sk.misceval.asyncToPromise(
+    () => Sk.importMainWithBody("<stdin>", false, src, true),
+    { "*": () => { if (stopRequested) throw new Error("STOP"); } }
+  ).then(() => text);
+}
+
+const showInputs = (xs) => xs.length ? xs.slice(0, 4).map((v) => `„${v}“`).join(", ") + (xs.length > 4 ? " …" : "") : "bez vstupu";
+
+function resultBox(cls, text) {
+  const box = document.createElement("span");
+  box.className = "result " + cls;
+  box.textContent = text;
+  return box;
+}
+
+async function verify() {
+  const task = currentTask;
+  if (!task?.check || running) return;
+  if (typeof Sk === "undefined") { out.innerHTML = ""; write("Python se ještě načítá. Zkus to za chvíli.\n", "err"); return; }
+  const src = code.value, chk = task.check;
+  out.innerHTML = "";
+  $("turtle").hidden = true;
+  // Komentáře se nepočítají: šablona úkolu v nich má zadání (např. „pomocí for“).
+  const bare = src.replace(/#.*$/gm, "");
+  if (!bare.trim()) { out.appendChild(resultBox("no", "Program je zatím prázdný. Napiš kód a pak zmáčkni Ověřit.")); return; }
+  const missing = (chk.code || []).filter((part) => !bare.includes(part));
+  if (missing.length) { out.appendChild(resultBox("no", `V programu chybí ${missing.join(", ")}. Úkol to chce použít.`)); return; }
+  running = true; stopRequested = false;
+  $("run").disabled = $("verify").disabled = true; $("stop").disabled = false;
+  let failed = false;
+  try {
+    const cases = chk.run === false ? [] : chk.cases;
+    for (let k = 0; k < cases.length; k++) {
+      const c = cases[k], label = `Test ${k + 1} (${showInputs(c.in)})`;
+      let text;
+      try { text = await runQuiet(src, c.in); }
+      catch (err) {
+        failed = true;
+        const { msg } = pyErrorInfo(err);
+        if (stopRequested) out.appendChild(resultBox("no", "Ověřování jsi zastavil."));
+        else if (/TimeLimit/.test(String(err))) out.appendChild(resultBox("no", "Program běží moc dlouho. Není tam nekonečný cyklus?"));
+        else if (/víc vstupů/.test(msg)) out.appendChild(resultBox("no", `${label}: program se ptá na víc vstupů (input), než úkol potřebuje.`));
+        else { out.appendChild(resultBox("no", `${label} skončil chybou:`)); out.appendChild(errorBlock(err, src)); }
+        break;
+      }
+      // Očekávaný výsledek neprozrazujeme, ukážeme jen to, co program opravdu vypsal.
+      const low = text.toLowerCase();
+      const lines = text.split("\n").filter((l) => l.trim()).length;
+      const ok = (c.has || []).every((h) => low.includes(h.toLowerCase()))
+        && !(c.not || []).some((h) => low.includes(h.toLowerCase()))
+        && lines >= (c.minLines || 0);
+      if (ok) { write(`${label} v pořádku\n`, "pass"); continue; }
+      failed = true;
+      out.appendChild(resultBox("no", `${label} neprošel. Porovnej výstup se zadáním úkolu a zkus to znovu.`));
+      const got = document.createElement("span");
+      got.className = "got";
+      got.innerHTML = `Tvůj program vypsal:<pre>${text.trim() ? esc(text.trimEnd()) : "(nic)"}</pre>`;
+      out.appendChild(got);
+      break;
+    }
+  } finally {
+    running = false;
+    $("run").disabled = $("verify").disabled = false; $("stop").disabled = true;
+  }
+  if (failed) return;
+  doneSet.add(task.id); saveDone(task.id, true);
+  $("task-done").hidden = false;
+  $("verify").classList.remove("btn-primary");
+  const next = nextTask(task);
+  const box = resultBox("ok", next ? "Úkol splněn. Výborně!" : "Úkol splněn. V téhle sekci máš hotové všechno.");
+  if (next) {
+    const b = document.createElement("button");
+    b.className = "btn btn-primary next-task";
+    b.innerHTML = `Další úkol: ${esc(next.title)}${icon("chev")}`;
+    b.addEventListener("click", () => openTask(next));
+    box.appendChild(b);
+  }
+  out.appendChild(box);
+  box.querySelector("button")?.focus();
+  renderNav([]);
+  const li = document.getElementById("u-" + task.id);
+  if (li) { li.classList.add("done"); li.querySelector(".check")?.setAttribute("aria-label", "Splněno"); }
+}
+// Další nesplněný úkol ve stejné sekci: nejdřív za tímhle, pak od začátku.
+function nextTask(task) {
+  const list = data.topics.find((t) => t.tasks?.some((x) => x.id === task.id)).tasks;
+  const i = list.findIndex((x) => x.id === task.id);
+  return [...list.slice(i + 1), ...list.slice(0, i)].find((x) => !doneSet.has(x.id)) || null;
+}
+$("verify").addEventListener("click", verify);
+
+// ---------- účet žáka ----------
+let student = null;   // přezdívka přihlášeného žáka
+let studentReal = null;   // jeho jméno v docházce, když se propojil
+const acct = $("acct");
+
+async function refreshMe() {
+  try {
+    const me = await (await fetch("/api/account/me", { cache: "no-store" })).json();
+    student = me.nick || null; studentReal = me.real || null;
+  } catch {}
+  $("account-btn").textContent = student ? `Účet: ${student}` : "Můj účet";
+  $("account-btn").hidden = !student;   // učitel bez účtu žáka ho nepotřebuje
+}
+
+function openAccount() {
+  if (!student) return;
+  renderAcct();
+  acct.showModal();
+  acct.querySelector("input, .btn-primary")?.focus();
+}
+
+function renderAcct() {
+  acct.innerHTML = `<h2>Účet: ${esc(student)}</h2>
+      <p>Odznaky a body najdeš v Žebříčku. Zapomenutý PIN nebo heslo ti nastaví učitel. Na školním počítači se na konci odhlas.</p>
+      ${studentReal
+        ? `<p>V docházce jsi <b>${esc(studentReal)}</b>.</p>`
+        : `<form data-link><label class="acct-label" for="link-name">Tvoje jméno a příjmení pro docházku</label>
+            <input class="field" id="link-name" name="name" maxlength="60" autocomplete="name" required>
+            <p class="acct-msg" role="status"></p><div class="row"><button class="btn">Spojit s docházkou</button></div></form>`}
+      <div class="row"><button class="btn" data-acct="logout">Odhlásit</button><a class="btn btn-primary" href="#zebricek" data-acct="close">Žebříček</a></div>`;
+}
+
+function accountChanged() {
+  if (quizId) { stageKey = ""; refreshQuiz(); }
+  if (current === "zebricek") renderBoard();
+  const cur = data?.topics.find((t) => t.id === current);
+  if (cur?.quizzes && $("quiz-list")) $("quiz-list").innerHTML = cur.quizzes.map(quizRow).join("");
+}
+
+async function logoutStudent() {
+  pushCode(true);
+  try { await api("/api/account/logout"); } catch {}
+  location.reload();   // čistý stav: na sdíleném PC nesmí po žákovi nic zůstat
+}
+
+acct.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target, msg = form.querySelector(".acct-msg");
+  form.querySelector("button").disabled = true;
+  try {
+    studentReal = (await api("/api/account/link", { name: form.elements.name.value })).real;
+    renderAcct();
+    toast("Spojeno s docházkou");
+  } catch (err) {
+    msg.textContent = err.message;
+    form.querySelector("button").disabled = false;
+    form.elements.name.focus();
+  }
+});
+acct.addEventListener("click", async (e) => {
+  const act = e.target.closest("[data-acct]");
+  if (act?.dataset.acct === "close") acct.close();
+  if (act?.dataset.acct === "logout") await logoutStudent();
+});
+$("account-btn").addEventListener("click", () => openAccount());
+
+// ---------- žebříček ----------
+const MEDALS = ["gold", "silver", "bronze"];
+const BADGES = {
+  gold: ["medal-1", "Zlatá medaile"], silver: ["medal-2", "Stříbrná medaile"], bronze: ["medal-3", "Bronzová medaile"],
+  done: ["done", "Dokončené opakování"], aktivita: ["star", "Aktivita na lekci"],
+};
+const badgeIcon = (kind) => `<svg class="badge ${kind}" aria-hidden="true"><use href="#i-${BADGES[kind][0]}"/></svg>`;
+const fmtDate = (at) => { const m = String(at || "").match(/^\d{4}-(\d\d)-(\d\d)/); return m ? `${+m[2]}. ${+m[1]}.` : ""; };
+const openRows = new Set();
+let boardSeq = 0;
+
+function boardRow(r, i, admin, place) {
+  const open = openRows.has(r.nick), id = "rk-" + i, me = r.nick === student;
+  const shelf = Object.keys(BADGES).map((k) => [k, r.badges.filter((x) => x.kind === k).length]).filter(([, n]) => n)
+    .map(([k, n]) => `<span title="${BADGES[k][1]}">${badgeIcon(k)}${n > 1 ? "×" + n : ""}</span>`).join("");
+  const list = r.badges.length
+    ? `<ul class="badge-list">${r.badges.map((x) => `<li>${badgeIcon(x.kind)}<span>${esc(BADGES[x.kind][1])}: ${esc(x.label)}</span>${admin && x.id ? `<button class="linkbtn" data-unaward="${esc(x.id)}" data-nick="${esc(r.nick)}">Odebrat</button>` : ""}<time>${fmtDate(x.at)}</time></li>`).join("")}</ul>`
+    : `<p class="none">Zatím bez odznaků.</p>`;
+  const done = `<p class="none">Splněné úkoly: <b>${r.tasks}</b></p>`;
+  const tools = admin ? `
+    <form class="tools" data-award="${esc(r.nick)}"><input class="field" name="note" maxlength="80" placeholder="Za co je odznak za aktivitu" aria-label="Za co je odznak za aktivitu pro ${esc(r.nick)}" required><button class="btn">${icon("star")}Udělit odznak</button></form>
+    <div class="tools"><button class="btn" data-reset="${esc(r.nick)}">Nový PIN nebo heslo</button><button class="btn btn-ghost btn-danger" data-delacct="${esc(r.nick)}">Smazat účet</button></div>` : "";
+  return `<li class="${me ? "me" : ""}"><button class="rank-row" aria-expanded="${open}" aria-controls="${id}" data-row="${esc(r.nick)}">
+      <span class="rk ${r.points && place <= 3 ? "p" + place : ""}">${r.points ? place + "." : "–"}</span><span class="nm">${esc(r.nick)}${me ? '<span class="you">ty</span>' : ""}</span>
+      <span class="shelf"><span title="Splněné úkoly">${icon("check")}${r.tasks}</span>${shelf}</span><span class="pts">${r.points}<small>b.</small></span>${icon("chev")}</button>
+    <div class="rank-more" id="${id}" ${open ? "" : "hidden"}>${list}${done}${tools}</div></li>`;
+}
+
+async function renderBoard() {
+  const seq = ++boardSeq;
+  document.title = "Žebříček · Python kroužek";
+  $("toc").innerHTML = "";
+  let b;
+  try {
+    const r = await fetch("/api/board", { cache: "no-store" });
+    b = await r.json();
+    if (!r.ok) throw new Error();
+  } catch {
+    if (seq === boardSeq) $("doc").innerHTML = `<div class="empty"><h1>Žebříček se nenačetl</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
+    return;
+  }
+  if (seq !== boardSeq || current !== "zebricek") return;
+  const legend = Object.keys(BADGES).map((k) => `<li>${badgeIcon(k)}${BADGES[k][1]} <b>${plural(b.weights[k], "bod", "body", "bodů")}</b></li>`).join("");
+  if (document.activeElement?.closest?.("[data-award]")) return;   // učitel zrovna píše poznámku, nepřekreslovat
+  $("doc").innerHTML = `<h1>Žebříček</h1>
+    <p class="lede">Body jsou za odznaky z opakování a za aktivitu na lekci. Kdo jich bude mít na konci kurzu nejvíc, dostane pohár Mistra Pythonu. Splněné úkoly body nedávají, ale vidíš je u každého jména.</p>
+    <ul class="legend" aria-label="Kolik bodů dává který odznak">${legend}</ul>
+    ${b.rows.length
+      ? `<ol class="ranks" aria-label="Pořadí žáků">${b.rows.map((r, i) => boardRow(r, i, data?.admin, b.rows.findIndex((x) => x.points === r.points) + 1)).join("")}</ol>`
+      : `<p class="sub">Zatím tu nikdo není.</p>`}`;
+}
+
+document.addEventListener("click", async (e) => {
+  const row = e.target.closest("[data-row]");
+  if (row) {
+    const open = row.getAttribute("aria-expanded") !== "true";
+    row.setAttribute("aria-expanded", open);
+    $(row.getAttribute("aria-controls")).hidden = !open;
+    open ? openRows.add(row.dataset.row) : openRows.delete(row.dataset.row);
+    return;
+  }
+  const un = e.target.closest("[data-unaward]");
+  if (un) {
+    if (!confirm(`Odebrat odznak žákovi ${un.dataset.nick}?`)) return;
+    return accountAction({ action: "unaward", nick: un.dataset.nick, badge: un.dataset.unaward }, "Odznak odebraný");
+  }
+  const reset = e.target.closest("[data-reset]");
+  if (reset) {
+    const secret = prompt(`Nový PIN (4 číslice) nebo heslo (aspoň 8 znaků) pro ${reset.dataset.reset}:`);
+    if (secret) accountAction({ action: "reset", nick: reset.dataset.reset, secret }, "Nastaveno. Řekni ho žákovi.");
+    return;
+  }
+  const del = e.target.closest("[data-delacct]");
+  if (del && confirm(`Smazat účet ${del.dataset.delacct}? Zmizí ze žebříčku i s odznaky za aktivitu. Vrátit to nejde.`)) {
+    accountAction({ action: "delete", nick: del.dataset.delacct }, "Účet smazaný");
+  }
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-award]");
+  if (!form) return;
+  e.preventDefault();
+  const note = form.elements.note.value.trim();
+  form.querySelector("button").disabled = true;
+  form.elements.note.blur();
+  accountAction({ action: "award", nick: form.dataset.award, note }, `Odznak za aktivitu: ${form.dataset.award}`);
+});
+
+async function accountAction(body, done) {
+  try { await api("/api/admin/account", body); toast(done); }
+  catch (err) { toast(err.message); }
+  renderBoard();
+}
+
+// ---------- docházka (jen učitel) ----------
+const ATT = { p: ["check", "přítomen"], o: ["dash", "omluven"], n: ["close", "chybí"] };
+const ATT_NEXT = { "": "p", p: "o", o: "n", n: null };
+const openAtt = new Set();
+let attSeq = 0;
+const dayLabel = (d) => { const [, m, day] = d.split("-").map(Number); return `${day}. ${m}.`; };
+const age = (born, today) => born ? Math.floor((Date.parse(today) - Date.parse(born)) / 31557600000) : null;
+const plain = (d) => { const [y, m, day] = d.split("-"); return `${+day}. ${+m}. ${y}`; };
+
+async function renderAttendance(view) {
+  const seq = ++attSeq;
+  document.title = "Docházka · Python kroužek";
+  $("toc").innerHTML = "";
+  if (!view) {
+    try {
+      const r = await fetch("/api/admin/attendance", { cache: "no-store" });
+      view = await r.json();
+      if (!r.ok) throw new Error();
+    } catch {
+      if (seq === attSeq) $("doc").innerHTML = `<div class="empty"><h1>Docházka se nenačetla</h1><p>Server teď neodpovídá. Zkus to za chvíli znovu.</p></div>`;
+      return;
+    }
+  }
+  if (seq !== attSeq || current !== "dochazka") return;
+  if (document.activeElement?.closest?.("#doc form")) return;   // učitel zrovna píše, nepřekreslovat
+  const { dates, students, marks, suggest, today } = view;
+  const pending = dates.filter((d) => suggest[d]?.length);
+  const cols = dates.length + 2;
+  const rows = students.map((s) => {
+    const open = openAtt.has(s.id), y = age(s.born, today);
+    const present = dates.filter((d) => marks[d]?.[s.id] === "p").length;
+    const written = dates.filter((d) => marks[d]?.[s.id]).length;
+    const cells = dates.map((d) => {
+      const st = marks[d]?.[s.id] || "", sug = !st && suggest[d]?.includes(s.id);
+      const label = `${s.name}, ${dayLabel(d)}: ${st ? ATT[st][1] : sug ? "návrh přítomen" : "nezapsáno"}`;
+      return `<td class="${d === today ? "today" : ""}"><button class="att-c ${sug ? "sug" : ""}" ${st ? `data-state="${st}"` : ""} data-att-mark="${esc(s.id)}" data-date="${d}"
+        aria-label="${esc(label)}" title="${sug ? "Byl ten den přihlášený na webu" : ""}">${st ? icon(ATT[st][0]) : sug ? icon("check") : ""}</button></td>`;
+    }).join("");
+    const more = `<tr class="att-more" id="att-${esc(s.id)}" ${open ? "" : "hidden"}><td colspan="${cols}"><div class="inner">
+        <form class="att-form" data-att-form="edit_student" data-id="${esc(s.id)}">
+          <label>Jméno a příjmení<input class="field" name="name" value="${esc(s.name)}" maxlength="60" required></label>
+          <label>Datum narození<input class="field" name="born" type="date" value="${esc(s.born)}"></label>
+          <label>E-mail rodiče<input class="field" name="email" type="email" value="${esc(s.email)}" maxlength="100"></label>
+          <button class="btn">Uložit</button>
+        </form>
+        ${s.email ? `<p><a href="mailto:${esc(s.email)}">Napsat rodiči</a></p>` : ""}
+        ${s.nick
+          ? `<div class="tools">Účet <b>${esc(s.nick)}</b><button class="btn btn-ghost" data-att-act="unlink" data-id="${esc(s.id)}">Odpojit</button></div>`
+          : view.accounts.length ? `<form class="tools" data-att-form="link" data-id="${esc(s.id)}"><select class="field" name="nick" aria-label="Účet žáka ${esc(s.name)}">${view.accounts.map((n) => `<option>${esc(n)}</option>`).join("")}</select><button class="btn">Propojit s účtem</button></form>`
+          : `<p class="sub">Bez účtu. Žák se propojí sám v dialogu Účet, nebo ho propojíš tady, až si účet založí.</p>`}
+        <div class="tools"><button class="btn btn-ghost btn-danger" data-att-act="delete_student" data-id="${esc(s.id)}" data-name="${esc(s.name)}">Smazat žáka</button></div>
+      </div></td></tr>`;
+    return `<tr><th scope="row" class="who"><button class="att-who" aria-expanded="${open}" aria-controls="att-${esc(s.id)}" data-att-row="${esc(s.id)}">
+        ${esc(s.name)}<small>${[y !== null ? `${y} let` : "", s.nick ? `účet ${esc(s.nick)}` : "bez účtu"].filter(Boolean).join(" · ")}</small></button></th>
+      ${cells}<td class="sum" title="Přítomen / zapsáno">${present}/${written}</td></tr>${more}`;
+  }).join("");
+  $("doc").innerHTML = `<h1>Docházka</h1>
+    <p class="lede">Kdo byl v den lekce přihlášený na webu, má čárkovaný návrh. Zapíše se, až ho potvrdíš. Jména, data narození a e-maily vidíš jen ty.</p>
+    ${pending.map((d) => `<div class="note">${icon("check")}<span>${dayLabel(d)}: ${plural(suggest[d].length, "návrh", "návrhy", "návrhů")} „přítomen“</span><button class="btn btn-primary" data-att-confirm="${d}">Potvrdit</button></div>`).join("")}
+    <ul class="legend att-legend" aria-label="Stavy docházky">${Object.entries(ATT).map(([k, [ic, t]]) => `<li data-state="${k}">${icon(ic)}${t}</li>`).join("")}<li>Klik na buňku přepíná stav</li></ul>
+    ${students.length
+      ? `<div class="att-wrap"><table class="att"><thead><tr><th class="who" scope="col">Žák</th>
+          ${dates.map((d) => `<th scope="col" class="${d === today ? "today" : ""}">${new Date(d).toLocaleDateString("cs-CZ", { weekday: "short" })}<b>${dayLabel(d)}</b></th>`).join("")}
+          <th class="sum" scope="col">Celkem</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : `<p class="sub">Zatím tu nikdo není. Přidej žáky formulářem níže.</p>`}
+    <h2>Přidat žáka</h2>
+    <form class="att-form" data-att-form="add_student">
+      <label>Jméno a příjmení<input class="field" name="name" maxlength="60" required></label>
+      <label>Datum narození<input class="field" name="born" type="date"></label>
+      <label>E-mail rodiče<input class="field" name="email" type="email" maxlength="100"></label>
+      <button class="btn btn-primary">Přidat žáka</button>
+    </form>
+    <h2>Termíny</h2>
+    <form class="att-form" data-att-form="add_date"><label>Nový termín<input class="field" name="date" type="date" required></label><button class="btn">Přidat termín</button></form>
+    ${dates.length ? `<form class="att-form" data-att-form="delete_date"><label>Zrušit termín<select class="field" name="date">${dates.map((d) => `<option value="${d}">${plain(d)}</option>`).join("")}</select></label><button class="btn btn-ghost btn-danger">Zrušit termín</button></form>` : ""}`;
+  const t = $("doc").querySelector("thead .today");
+  const wrap = t?.closest(".att-wrap");   // dnešní lekce na očích, posunout jen když je mimo
+  if (wrap) wrap.scrollLeft = Math.max(0, t.offsetLeft + t.offsetWidth - wrap.clientWidth + 80);
+}
+
+async function attAction(body, done, refocus) {
+  try {
+    const view = await api("/api/admin/attendance", body);
+    if (document.activeElement?.closest?.("#doc form")) document.activeElement.blur();
+    await renderAttendance(view);
+    if (done) toast(done);
+  } catch (err) { toast(err.message); renderAttendance(); }
+  if (refocus) document.querySelector(refocus)?.focus();
+}
+
+document.addEventListener("click", (e) => {
+  const cell = e.target.closest("[data-att-mark]");
+  if (cell) {
+    const state = ATT_NEXT[cell.dataset.state || ""];
+    const sel = `[data-att-mark="${CSS.escape(cell.dataset.attMark)}"][data-date="${cell.dataset.date}"]`;
+    return attAction({ action: "mark", id: cell.dataset.attMark, date: cell.dataset.date, state }, "", sel);
+  }
+  const row = e.target.closest("[data-att-row]");
+  if (row) {
+    const open = row.getAttribute("aria-expanded") !== "true";
+    row.setAttribute("aria-expanded", open);
+    $(row.getAttribute("aria-controls")).hidden = !open;
+    open ? openAtt.add(row.dataset.attRow) : openAtt.delete(row.dataset.attRow);
+    return;
+  }
+  const ok = e.target.closest("[data-att-confirm]");
+  if (ok) return attAction({ action: "confirm", date: ok.dataset.attConfirm }, `Zapsáno: ${dayLabel(ok.dataset.attConfirm)}`);
+  const act = e.target.closest("[data-att-act]");
+  if (!act) return;
+  if (act.dataset.attAct === "delete_student" && !confirm(`Smazat žáka ${act.dataset.name} i s jeho docházkou? Vrátit to nejde.`)) return;
+  attAction({ action: act.dataset.attAct, id: act.dataset.id }, act.dataset.attAct === "unlink" ? "Účet odpojený" : "Žák smazaný");
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-att-form]");
+  if (!form) return;
+  e.preventDefault();
+  const action = form.dataset.attForm;
+  if (action === "delete_date") {
+    const d = form.elements.date.value;
+    if (!confirm(`Zrušit termín ${plain(d)}? Smaže se i docházka zapsaná v ten den.`)) return;
+  }
+  const body = { action, id: form.dataset.id, ...Object.fromEntries(new FormData(form)) };
+  const done = { add_student: `Přidáno: ${body.name}`, edit_student: "Uloženo", link: "Propojeno", add_date: "Termín přidaný", delete_date: "Termín zrušený" }[action];
+  form.querySelector("button").disabled = true;
+  attAction(body, done);
+});
+
+// ---------- opakování (kvíz) ----------
+const stage = $("stage"), stageBody = $("stage-body");
+const liveBefore = new Map();
+let wasPlayer = false;
+let quizId = null, quizState = null, quizSeq = 0, stageKey = "", timerRaf = 0, quizRetry = 0, stageFocus = null;
+const fmt = (n) => Number(n).toLocaleString("cs-CZ");
+const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+const KEYS = "ABCD";
+
+function quizRow(q) {
+  const id = esc(q.id);
+  const winner = q.winner
+    ? `<p class="winner">Vítěz: <b>${esc(q.winner.name)}</b> · ${fmt(q.winner.score)} bodů</p>`
+    : `<p class="winner">Zatím se nehrálo.</p>`;
+  let act;
+  if (data.admin) {
+    act = q.live
+      ? `<span class="live">${q.live === "lobby" ? "Lobby otevřené" : q.live === "podium" ? "Výsledky" : "Hraje se"}</span><button class="btn" data-quiz-screen="${id}">Projekce</button><button class="btn btn-primary" data-quiz-show="${id}">Ovládat hru</button>`
+      : `<button class="btn" data-quiz-screen="${id}">Projekce</button>${q.winner ? `<button class="btn btn-ghost" data-quiz-clear="${id}">Smazat výsledky</button>` : ""}<button class="btn btn-primary" data-quiz-act="open" data-quiz="${id}">${q.winner ? "Hrát znovu" : "Otevřít lobby"}</button>`;
+  } else if (q.live === "lobby") {
+    act = `<span class="live">Lobby otevřené</span><button class="btn btn-primary" data-quiz-show="${id}">Připojit se</button>`;
+  } else if (q.live) {
+    act = `<span class="live">${q.live === "podium" ? "Výsledky" : "Hraje se"}</span>${student ? `<button class="btn btn-primary" data-quiz-show="${id}">Otevřít hru</button>` : ""}`;
+  } else {
+    act = "";
+  }
+  return `<li><h2>${esc(q.title)}</h2><p>${esc(q.summary)}</p><p class="q-meta">${plural(q.count, "otázka", "otázky", "otázek")}</p>${winner}<div class="q-act">${act}</div></li>`;
+}
+
+// Režim učitele: "control" = ovládání a správná odpověď, "screen" = projekce pro žáky bez ovládání.
+let stageMode = "control";
+let themeBefore;   // projekce je vždy světlá, po zavření se vrátí původní téma
+function openStage(id, mode = "control") {
+  stageMode = mode;
+  if (mode === "screen") { themeBefore = document.documentElement.dataset.theme; document.documentElement.dataset.theme = "light"; }
+  stage.classList.toggle("screen", mode === "screen");
+  quizId = id; stageKey = ""; quizState = null;
+  stageFocus = document.activeElement;
+  stage.hidden = false;
+  document.body.style.overflow = "hidden";
+  stageBody.innerHTML = "";
+  refreshQuiz();
+}
+
+function closeStage() {
+  if (stageMode === "screen") { themeBefore ? (document.documentElement.dataset.theme = themeBefore) : delete document.documentElement.dataset.theme; }
+  quizId = null; quizSeq++; stopTimer();
+  stage.hidden = true;
+  document.body.style.overflow = "";
+  stageFocus?.focus?.();
+}
+
+async function refreshQuiz() {
+  if (!quizId) return;
+  const seq = ++quizSeq, id = quizId;
+  try {
+    const r = await fetch(`/api/quiz?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+    const st = await r.json();
+    if (seq !== quizSeq || quizId !== id) return;
+    if (!r.ok) throw new Error(st.error);
+    clearTimeout(quizRetry);
+    quizState = st;
+    renderStage();
+  } catch {
+    if (seq !== quizSeq) return;
+    stageKey = "";
+    stageBody.innerHTML = `<div class="st st-center"><h1 class="st-h">Spojení se přerušilo</h1><p class="st-p">Zkouším to znovu.</p></div>`;
+    clearTimeout(quizRetry);
+    quizRetry = setTimeout(refreshQuiz, 3000);
+  }
+}
+
+function stopTimer() { cancelAnimationFrame(timerRaf); $("stage-timer").hidden = true; }
+
+function startTimer(remaining, total) {
+  const bar = $("stage-timer"), end = performance.now() + remaining * 1000;
+  bar.hidden = false;
+  const tick = () => {
+    const left = Math.max(0, end - performance.now()), low = left < 5000;
+    bar.style.setProperty("--p", left / (total * 1000));
+    bar.classList.toggle("low", low);
+    const sec = $("st-sec");
+    if (sec) { sec.textContent = Math.ceil(left / 1000); sec.classList.toggle("low", low); }
+    if (left > 0) { timerRaf = requestAnimationFrame(tick); return; }
+    // Čas vypršel: odpovědi zavřít, vyhodnocení pošle server.
+    const opts = stageBody.querySelector(".opts");
+    if (opts && !opts.classList.contains("picked") && !data.admin) {
+      opts.classList.add("over");
+      opts.querySelectorAll(".opt").forEach((b) => (b.disabled = true));
+      const a = $("st-answered"); if (a) a.textContent = "Čas vypršel.";
+    }
+  };
+  tick();
+}
+
+const answeredText = (s) => `Odpovědělo ${s.answered} z ${s.players}.`;
+const optText = (q, o) => (q.code || /[=_"()\[\]]|^[\d\s.,+\-*/%]+$/.test(o)) ? `<code>${esc(o)}</code>` : `<span>${esc(o)}</span>`;
+
+function optionsHtml(q, s, mode) {
+  const max = Math.max(1, ...(s.counts || [0]));
+  return q.options.map((o, i) => {
+    const cls = ["opt", s.me?.answer === i ? "sel" : "", mode === "reveal" && i === s.answer ? "right" : ""].join(" ");
+    const extra = mode === "reveal" ? `<span class="n">${s.counts[i]}</span><span class="bar" style="--w:${s.counts[i] / max}"></span>` : "";
+    const label = mode === "reveal" && i === s.answer ? `, správná odpověď` : "";
+    return `<button class="${cls}" data-choice="${i}" ${mode !== "ask" ? "disabled" : ""} aria-label="${KEYS[i]}: ${esc(o)}${label}"><span class="key" aria-hidden="true">${mode === "reveal" && i === s.answer ? icon("check") : KEYS[i]}</span>${optText(q, o)}${extra}</button>`;
+  }).join("");
+}
+
+function boardHtml(rows, s, from = 0, gains = true) {
+  return rows.map((p, k) => `<li class="${s.me?.name === p.name ? "me" : ""}" style="--i:${k}"><span class="rk">${from + k + 1}.</span><span class="nm">${esc(p.name)}</span><span class="plus">${gains && p.gain ? "+" + fmt(p.gain) : ""}</span><b>${fmt(p.score)}</b></li>`).join("");
+}
+
+// Správná odpověď pro učitele ještě během otázky (projekce ji skrývá).
+const peekHtml = (s) => s.answer != null ? `<span class="peek">Správně ${KEYS[s.answer]}: ${esc(s.question.options[s.answer])}</span>` : "";
+
+const VIEWS = {
+  locked: () => `<div class="st st-center"><h1 class="st-h">Opakování je zamčené</h1><p class="st-p">Učitel ho zatím nepustil. Až ho odemkne, objeví se tady.</p></div>`,
+  closed: (s, admin) => admin && stageMode === "screen"
+    ? `<div class="st st-center"><h1 class="st-h">${esc(s.title)}</h1><p class="st-p">Za chvíli začínáme. Přihlas se na <b>krouzek.deletesource.cz</b> a otevři Opakování.</p></div>`
+    : admin
+    ? `<div class="st st-center"><h1 class="st-h">Hra není otevřená</h1><p class="st-p">Otevři lobby a žáci se můžou připojit.</p><button class="btn btn-primary btn-xl" data-quiz-act="open">Otevřít lobby</button></div>`
+    : `<div class="st st-center"><h1 class="st-h">Učitel zatím hru neotevřel</h1><p class="st-p">Nech tuhle stránku otevřenou. Jakmile hru otevře, můžeš se připojit.</p></div>`,
+  lobby: (s, admin) => {
+    if (admin) return `<div class="st st-center">
+        <p class="join-url">Otevřete <b>krouzek.deletesource.cz</b> → Opakování → ${esc(s.title)}</p>
+        <div class="big-count" aria-hidden="true">${s.players}</div><p class="big-label">${plural(s.players, "hráč", "hráči", "hráčů").replace(/^\d+ /, "")} v lobby</p>
+        <ul class="names">${s.names.map((n) => `<li><button data-kick="${esc(n)}" title="Odebrat ze hry" aria-label="Odebrat ${esc(n)}">${esc(n)}</button></li>`).join("")}</ul>
+        <div class="st-actions"><button class="btn btn-ghost btn-xl" data-quiz-act="close">Zrušit lobby</button><button class="btn btn-primary btn-xl" data-quiz-act="start" ${s.players ? "" : "disabled"}>${icon("play")}Spustit hru</button></div>
+      </div>`;
+    if (s.me) return `<div class="st st-center"><h1 class="st-h">Jsi ve hře, ${esc(s.me.name)}</h1>
+        <p class="st-p">Čekáme, až učitel hru spustí. Rychlá správná odpověď dává víc bodů.</p>
+        <ul class="names">${s.names.map((n) => `<li class="${n === s.me.name ? "me" : ""}">${esc(n)}</li>`).join("")}</ul></div>`;
+    // Hraje se za účet: medaile se pak připíšou do žebříčku.
+    if (student) return `<div class="st st-center"><h1 class="st-h">${esc(s.title)}</h1>
+      <p class="st-p">Hraješ za svůj účet. Medaile a odznaky se ti připíšou do Žebříčku.</p>
+      <div class="st-actions"><button class="btn btn-primary btn-xl" data-join>Připojit se jako ${esc(student)}</button></div>
+      <p class="st-p">Nejsi ${esc(student)}? <button class="linkbtn" data-acct-switch>Přihlas se za sebe</button></p>
+      <p class="join-err" id="join-err" role="alert"></p></div>`;
+    return `<div class="st st-center"><h1 class="st-h">${esc(s.title)}</h1>
+      <p class="st-p">Čekáme na hráče.</p></div>`;
+  },
+  question: (s, admin) => {
+    const q = s.question, picked = s.me && s.me.answer !== null;
+    const status = admin ? answeredText(s) : !s.me ? "Hra už běží, připojit se dá jen v lobby. Můžeš se dívat." : picked ? `Odpověď je uložená. ${answeredText(s)}` : (matchMedia("(hover: none)").matches ? "Vyber odpověď." : "Vyber odpověď. Můžeš i klávesou 1 až 4.");
+    return `<div class="st">
+      <div class="st-qhead"><h1 class="st-h">${inline(q.q)}</h1><div class="sec" id="st-sec" aria-hidden="true"></div></div>
+      ${q.code ? `<div class="code"><pre><code>${highlight(q.code)}</code></pre></div>` : ""}
+      <div class="opts ${picked ? "picked" : ""}" role="group" aria-label="Odpovědi">${optionsHtml(q, s, !admin && s.me && !picked ? "ask" : "wait")}</div>
+      <div class="st-actions"><p class="st-p" id="st-answered" aria-live="polite">${status}</p>${admin ? `${peekHtml(s)}<button class="btn btn-xl" data-quiz-act="next">Ukončit otázku</button>` : ""}</div>
+    </div>`;
+  },
+  reveal: (s, admin) => {
+    const q = s.question, last = s.index + 1 >= s.total;
+    let head = "";
+    if (s.me) head = s.me.answer === null
+      ? `<div class="verdict no"><h1 class="st-h">Čas vypršel</h1></div>`
+      : s.me.correct
+        ? `<div class="verdict ok"><h1 class="st-h">Správně</h1><div class="gain">+${fmt(s.me.gain)} bodů</div></div>`
+        : `<div class="verdict no"><h1 class="st-h">Tentokrát ne</h1></div>`;
+    const mine = s.me ? `<p class="st-p" style="text-align:center;justify-self:center">Jsi <b>${s.me.rank}.</b> z ${s.players} · celkem <b>${fmt(s.me.score)}</b> bodů</p>` : "";
+    return `<div class="st">
+      ${head}${mine}
+      ${admin || !s.me ? `<h1 class="st-h">${inline(q.q)}</h1>` : ""}
+      ${(admin || !s.me) && q.code ? `<div class="code"><pre><code>${highlight(q.code)}</code></pre></div>` : ""}
+      <div class="opts revealed" role="group" aria-label="Odpovědi a kolik jich kdo zvolil">${optionsHtml(q, s, "reveal")}</div>
+      ${admin ? `<ol class="board" aria-label="Pořadí">${boardHtml(s.board.slice(0, 5), s)}</ol>
+        <div class="st-actions"><button class="btn btn-primary btn-xl" data-quiz-act="next">${last ? "Ukázat výsledky" : "Další otázka"}</button></div>` : ""}
+    </div>`;
+  },
+  podium: (s, admin) => {
+    const b = s.board;
+    const pod = [1, 0, 2].map((i) => b[i]
+      ? `<div class="pod p${i + 1} ${s.me?.name === b[i].name ? "me" : ""}"><span class="pod-name">${badgeIcon(MEDALS[i])}${esc(b[i].name)}</span><span class="pod-score">${fmt(b[i].score)} bodů</span><div class="pod-block" aria-label="${i + 1}. místo">${i + 1}</div></div>`
+      : `<div class="pod"></div>`).join("");
+    return `<div class="st">
+      <h1 class="st-h" style="text-align:center">Výsledky</h1>
+      ${s.me ? `<p class="st-p" style="text-align:center;justify-self:center">Tvoje místo: <b>${s.me.rank}.</b> z ${s.players} · <b>${fmt(s.me.score)}</b> bodů</p>` : ""}
+      <div class="podium">${pod}</div>
+      ${b.length > 3 ? `<ol class="board rest" aria-label="Další místa">${boardHtml(b.slice(3), s, 3, false)}</ol>` : ""}
+      ${admin ? `<div class="st-actions"><p class="st-p">Výsledek je uložený, medaile jsou v Žebříčku.</p><button class="btn btn-xl" data-quiz-act="close">Ukončit hru</button><button class="btn btn-primary btn-xl" data-quiz-act="open">Hrát znovu</button></div>` : ""}
+    </div>`;
+  },
+};
+
+function renderStage() {
+  const s = quizState, admin = !!data?.admin;
+  // Hra skončila a učitel ji zavřel: hráče vrátit na stránku se seznamem.
+  if (s.phase === "closed" && !admin && wasPlayer) { wasPlayer = false; closeStage(); toast("Hra skončila"); return; }
+  wasPlayer = !!s.me;
+  $("stage-title").textContent = s.title || "Opakování";
+  $("stage-step").textContent = s.phase === "question" || s.phase === "reveal" ? `Otázka ${s.index + 1} z ${s.total}` : "";
+  $("stage-me").innerHTML = s.me ? `${esc(s.me.name)} <b>${fmt(s.me.score)}</b>` : admin && s.players != null ? plural(s.players, "hráč", "hráči", "hráčů") : "";
+  const key = [s.phase, s.index, s.me?.answer ?? "", s.me ? 1 : 0, admin, stageMode, student, s.phase === "lobby" ? s.names.join() : ""].join("|");
+  if (key === stageKey) {
+    const a = $("st-answered");
+    if (a && s.phase === "question" && (admin || s.me?.answer != null)) a.textContent = (admin ? "" : "Odpověď je uložená. ") + answeredText(s);
+    return;
+  }
+  stageKey = key;
+  stopTimer();
+  stageBody.innerHTML = (VIEWS[s.phase] || VIEWS.closed)(s, admin);
+  stageBody.scrollTop = 0;
+  if (s.phase === "question") startTimer(s.remaining, s.question.time);
+  (stageMode === "screen" && admin ? stageBody : stageBody.querySelector(".opt:not(:disabled), .st-actions .btn") || stageBody).focus({ preventScroll: true });
+}
+
+async function quizAct(action, name) {
+  try { await api("/api/admin/quiz", { id: quizId, action, name }); }
+  catch (err) { toast(err.message); }
+  refreshQuiz();
+}
+
+async function answer(choice) {
+  const s = quizState;
+  if (!s || s.phase !== "question" || !s.me || s.me.answer !== null) return;
+  s.me.answer = choice;
+  const opts = stageBody.querySelector(".opts");
+  opts.classList.add("picked");
+  opts.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; b.classList.toggle("sel", i === choice); });
+  $("st-answered").textContent = "Odpověď je uložená.";
+  try { await api("/api/quiz/answer", { id: quizId, choice }); }
+  catch (err) { toast(err.message); stageKey = ""; }
+  refreshQuiz();
+}
+
+stage.addEventListener("click", async (e) => {
+  const act = e.target.closest("[data-quiz-act]");
+  if (act) {
+    if (act.dataset.quizAct === "close" && (quizState?.players || quizState?.phase === "podium") && !confirm(quizState?.phase === "podium" ? "Ukončit hru? Výsledek už je uložený." : "Zrušit hru? Nic se neuloží.")) return;
+    act.disabled = true;
+    return quizAct(act.dataset.quizAct);
+  }
+  const kick = e.target.closest("[data-kick]");
+  if (kick) { if (confirm(`Odebrat ${kick.dataset.kick} ze hry?`)) quizAct("kick", kick.dataset.kick); return; }
+  const opt = e.target.closest("[data-choice]");
+  if (opt && !opt.disabled) return answer(Number(opt.dataset.choice));
+  if (e.target.closest("[data-join]")) return joinQuiz();
+  if (e.target.closest("[data-acct-switch]")) return logoutStudent();
+});
+
+async function joinQuiz() {
+  if (!quizId) return;
+  try { await api("/api/quiz/join", { id: quizId }); }
+  catch (err) { const el = $("join-err"); el ? (el.textContent = err.message) : toast(err.message); }
+  refreshQuiz();
+}
+stage.addEventListener("keydown", (e) => {
+  const i = "1234".indexOf(e.key);
+  if (i >= 0 && !e.target.closest("input")) {
+    const btn = stageBody.querySelector(`[data-choice="${i}"]`);
+    if (btn && !btn.disabled) answer(i);
+  }
+});
+$("stage-close").addEventListener("click", closeStage);
+document.addEventListener("click", (e) => {
+  const show = e.target.closest("[data-quiz-show]");
+  if (show) return openStage(show.dataset.quizShow);
+  const screen = e.target.closest("[data-quiz-screen]");
+  if (screen) return openStage(screen.dataset.quizScreen, "screen");
+  const clear = e.target.closest("[data-quiz-clear]");
+  if (clear) {
+    const q = data.topics.flatMap((t) => t.quizzes || []).find((x) => x.id === clear.dataset.quizClear);
+    if (!confirm(`Smazat všechny výsledky „${q?.title}“? Vítěz zmizí a vrátit to nejde.`)) return;
+    clear.disabled = true;
+    api("/api/admin/quiz", { id: clear.dataset.quizClear, action: "clear" })
+      .then(() => { toast("Výsledky smazané"); return load(); })
+      .catch((err) => { toast(err.message); clear.disabled = false; });
+    return;
+  }
+  const act = e.target.closest("#quiz-list [data-quiz-act]");
+  if (act) { openStage(act.dataset.quiz); quizAct(act.dataset.quizAct); }
+});
+
+refreshMe().then(loadProgress).catch(() => {}).finally(loadSafely);
+}
+</script>
+</body>
+</html>

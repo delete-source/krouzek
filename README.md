@@ -1,0 +1,76 @@
+# Python kroužek
+
+Webová učebnice Pythonu pro děti od 10 do 15 let. Žáci v prohlížeči čtou výklad, píšou kód a ověřují úkoly. Učitel během lekce odemyká sekce, spouští kvízy a vede docházku.
+
+Běží na [krouzek.deletesource.cz](https://krouzek.deletesource.cz).
+
+## Funkce
+
+- **Sekce s výkladem a úkoly**: krátké pojmy s ukázkami, úkoly ve čtyřech úrovních a automatická kontrola řešení.
+- **Playground**:
+  - Python přímo v prohlížeči přes [Skulpt](https://skulpt.org), bez instalace;
+  - zvýraznění syntaxe, našeptávač a české vysvětlení chyb.
+- **Účty žáků**:
+  - přezdívka a PIN nebo heslo, nový účet jen s kódem třídy;
+  - splněné úkoly a kód se ukládají na server.
+- **Opakování**:
+  - kvíz na čas pro celou třídu;
+  - projekce na plátno a ovládání učitelem;
+  - výsledky se ukládají.
+- **Žebříček**: odznaky a body za kvízy a aktivitu.
+- **Docházka**:
+  - jen pro učitele;
+  - návrhy přítomnosti podle přihlášení žáků;
+  - osobní údaje se žákům nikdy neposílají.
+- **Režim učitele**: odemykání sekcí naživo (SSE), poznámky k lekci, správa účtů.
+
+## Technologie
+
+- Server: Python 3.10+, pouze standardní knihovna (`http.server`, JSON soubory, PBKDF2, HMAC tokeny).
+- Klient: jeden soubor `web/index.html`, čisté HTML, CSS a JavaScript bez buildu.
+- Provoz: nginx jako reverse proxy, systemd.
+
+## Spuštění lokálně
+
+```bash
+python3 server/app.py --dev --port 8765
+```
+
+Web běží na http://localhost:8765. Data se ukládají do `server/.data/`. Heslo učitele a kód třídy nastavíš takto:
+
+```bash
+python3 server/app.py --dev set-password
+python3 server/app.py --dev set-class-code
+```
+
+## Testy
+
+```bash
+cd server && python3 -m unittest test_app
+```
+
+Testy ověřují API, účty, kvízy, docházku a to, že každé vzorové řešení projde kontrolou svého úkolu.
+
+## Nasazení
+
+| Soubor | Cíl |
+|---|---|
+| `server/app.py`, `server/content.json` | `/opt/krouzek/` |
+| `web/index.html` | `/var/www/krouzek/` |
+| `server/krouzek.service` | `/etc/systemd/system/` |
+| `server/nginx-krouzek.conf` | `/etc/nginx/sites-available/krouzek` |
+
+Data aplikace leží v `/var/lib/krouzek` (systemd `StateDirectory`). Heslo učitele a kód třídy se nastavují na serveru:
+
+```bash
+sudo -u krouzek STATE_DIRECTORY=/var/lib/krouzek python3 /opt/krouzek/app.py set-password
+sudo -u krouzek STATE_DIRECTORY=/var/lib/krouzek python3 /opt/krouzek/app.py set-class-code
+```
+
+## Struktura
+
+```
+server/    API, obsah kurzu (content.json), testy, konfigurace systemd a nginx
+web/       klient (index.html)
+programy/  ukázkové programy k lekcím
+```

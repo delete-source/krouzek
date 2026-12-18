@@ -1,0 +1,2407 @@
+{
+  "topics": [
+    {
+      "id": "vystup",
+      "title": "Výstup",
+      "default_unlocked": true,
+      "summary": "Program je přesný návod. Počítač ho plní shora dolů a nic si nedomýšlí.",
+      "atoms": [
+        {
+          "id": "print",
+          "title": "print()",
+          "text": "Vypíše na obrazovku to, co mu dáš do závorky.",
+          "code": "print(\"Ahoj, Pythone!\")\nprint(\"Umím psát na obrazovku.\")",
+          "task": "Vypiš svoje jméno a pod něj, kolik ti je let."
+        },
+        {
+          "id": "text-cislo",
+          "title": "Text a číslo",
+          "text": "Text patří do uvozovek. Bez uvozovek Python počítá.",
+          "code": "print(2 + 3)\nprint(\"2 + 3\")\nprint(\"Ha\" * 5)",
+          "task": "Vypiš, kolik je `123 * 45`. Pak totéž v uvozovkách. Jaký je rozdíl?"
+        },
+        {
+          "id": "chyby",
+          "title": "Chybová hláška",
+          "text": "Chyba není průšvih. Hláška řekne, na kterém řádku a co se pokazilo.",
+          "code": "print(\"Ahoj)",
+          "task": "Spusť program, najdi v hlášce číslo řádku a oprav ho."
+        }
+      ],
+      "combos": [
+        {
+          "id": "obrazek",
+          "title": "Obrázek z písmen",
+          "text": "Nakresli pomocí několika `print` zvíře, auto nebo raketu. Na rámeček použij `\"-\" * 30`.",
+          "uses": [
+            "print",
+            "text-cislo"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "pozdrav",
+          "level": 1,
+          "title": "Pozdrav",
+          "text": "Vypiš tři řádky: svoje jméno, svůj věk a oblíbené jídlo.",
+          "hint": "Každý řádek je jeden `print`.",
+          "solution": "print(\"Eva\")\nprint(12)\nprint(\"Pizza\")",
+          "check": {
+            "cases": [
+              {
+                "in": [],
+                "minLines": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "pocitadlo",
+          "level": 1,
+          "title": "Kalkulačka bez kalkulačky",
+          "text": "Nech Python spočítat, kolik je `365 * 24`. Kolik hodin má rok?",
+          "hint": "Čísla nepiš do uvozovek.",
+          "solution": "print(365 * 24)",
+          "check": {
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "8760"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "ramecek",
+          "level": 2,
+          "title": "Rámeček",
+          "text": "Vypiš svoje jméno v rámečku z pomlček nahoře i dole.",
+          "hint": "`\"-\" * 20` udělá 20 pomlček.",
+          "solution": "print(\"-\" * 20)\nprint(\"  Eva\")\nprint(\"-\" * 20)",
+          "check": {
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "----------"
+                ],
+                "minLines": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "oprav",
+          "level": 2,
+          "title": "Oprav chyby",
+          "text": "Program má tři chyby. Najdi je podle chybových hlášek.",
+          "hint": "Hledej chybějící uvozovky, závorky a překlepy v `print`.",
+          "solution": "print(\"Ahoj\")\nprint(\"Jak se máš?\")\nprint(5 + 5)",
+          "starter": "print(\"Ahoj)\nprnt(\"Jak se máš?\")\nprint(5 + 5",
+          "check": {
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "ahoj",
+                  "jak se máš",
+                  "10"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák ví, že program je přesný návod, umí `print` a nebojí se chybové hlášky.",
+        "flow": [
+          [
+            5,
+            "Co je program: recept, počítač nic nedomýšlí."
+          ],
+          [
+            10,
+            "`print` na projektoru, žáci píšou s tebou."
+          ],
+          [
+            5,
+            "Text vs. číslo: `2 + 3` a `\"2 + 3\"`."
+          ],
+          [
+            5,
+            "Schválně chyba: čteme hlášku, hledáme řádek."
+          ],
+          [
+            15,
+            "Úkoly 1–3, rychlíci úkol 4."
+          ]
+        ],
+        "points": [
+          "Uvozovky = text, bez uvozovek = Python počítá.",
+          "Chybová hláška je kamarád: řekne řádek a druh chyby.",
+          "Velká a malá písmena: `Print` nefunguje."
+        ],
+        "ask": [
+          {
+            "q": "Co vypíše `print(\"3\" * 3)`?",
+            "a": "333, text se zopakuje."
+          },
+          {
+            "q": "Proč nefunguje `Print(\"Ahoj\")`?",
+            "a": "Python rozlišuje velká a malá písmena."
+          }
+        ],
+        "pitfalls": [
+          "Česká klávesnice: uvozovky jsou Shift + ů.",
+          "Chybějící závorka na konci se hlásí až na dalším řádku."
+        ]
+      }
+    },
+    {
+      "id": "promenne",
+      "title": "Proměnné a vstup",
+      "default_unlocked": true,
+      "summary": "Hodnoty si ukládáš do pojmenovaných krabiček a ptáš se uživatele.",
+      "atoms": [
+        {
+          "id": "promenna",
+          "title": "Proměnná",
+          "text": "Krabička se jménem. `=` znamená „ulož do“, ne „rovná se“.",
+          "code": "jmeno = \"Eva\"\nvek = 12\nvek = vek + 1\nprint(jmeno, vek)",
+          "task": "Co se vypíše? Zkus nejdřív uhodnout, pak spusť."
+        },
+        {
+          "id": "input",
+          "title": "input()",
+          "text": "Zeptá se uživatele a počká na odpověď. Odpověď je vždy text.",
+          "code": "jmeno = input(\"Jak se jmenuješ? \")\nprint(\"Ahoj\", jmeno)",
+          "task": "Zeptej se na oblíbenou barvu a vypiš ji."
+        },
+        {
+          "id": "int",
+          "title": "int()",
+          "text": "Převede text na celé číslo. Bez něj je `\"5\" + \"5\"` rovno `55`.",
+          "code": "vek = int(input(\"Kolik ti je? \"))\nprint(vek + 10)",
+          "task": "Vypiš, kolik ti bude v roce 2050."
+        },
+        {
+          "id": "fstring",
+          "title": "f-string",
+          "text": "`f` před uvozovkami: do `{ }` vložíš proměnnou přímo do textu.",
+          "code": "jmeno = \"Eva\"\nprint(f\"Ahoj {jmeno}, vítej!\")",
+          "task": "Vypiš větu `Tvoje zvíře je modrý pes.` z odpovědí uživatele."
+        }
+      ],
+      "combos": [
+        {
+          "id": "vizitka",
+          "title": "Vizitka",
+          "text": "Zeptej se na jméno, město a koníček a vypiš je v rámečku z hvězdiček.",
+          "uses": [
+            "input",
+            "fstring",
+            "print"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "pozdrav-jmeno",
+          "level": 1,
+          "title": "Pozdrav podle jména",
+          "text": "Zeptej se na jméno a odpověz `Ahoj Pepo, vítej!`.",
+          "hint": "Použij `input` a f-string.",
+          "solution": "jmeno = input(\"Jak se jmenuješ? \")\nprint(f\"Ahoj {jmeno}, vítej!\")",
+          "check": {
+            "code": [
+              "input"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "Pepa"
+                ],
+                "has": [
+                  "ahoj",
+                  "pepa"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "rok-narozeni",
+          "level": 1,
+          "title": "Rok narození",
+          "text": "Zeptej se na věk a vypiš, ve kterém roce se uživatel asi narodil.",
+          "hint": "Věk převeď přes `int()` a odečti ho od 2026.",
+          "solution": "vek = int(input(\"Kolik ti je? \"))\nprint(f\"Narodil ses asi v roce {2026 - vek}.\")",
+          "check": {
+            "code": [
+              "int("
+            ],
+            "cases": [
+              {
+                "in": [
+                  "12"
+                ],
+                "has": [
+                  "2014"
+                ]
+              },
+              {
+                "in": [
+                  "10"
+                ],
+                "has": [
+                  "2016"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "kalkulacka",
+          "level": 2,
+          "title": "Kalkulačka",
+          "text": "Zeptej se na dvě čísla a vypiš součet, rozdíl, součin a podíl.",
+          "hint": "Každý výpočet je jeden `print` s f-stringem.",
+          "solution": "a = int(input(\"První číslo: \"))\nb = int(input(\"Druhé číslo: \"))\nprint(f\"{a} + {b} = {a + b}\")\nprint(f\"{a} - {b} = {a - b}\")\nprint(f\"{a} * {b} = {a * b}\")\nprint(f\"{a} / {b} = {a / b}\")",
+          "check": {
+            "cases": [
+              {
+                "in": [
+                  "8",
+                  "2"
+                ],
+                "has": [
+                  "10",
+                  "6",
+                  "16",
+                  "4"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "input",
+            "int",
+            "fstring"
+          ]
+        },
+        {
+          "id": "pribeh",
+          "level": 3,
+          "title": "Generátor příběhů",
+          "text": "Zeptej se na zvíře, barvu, místo a jídlo. Slož z nich krátký vtipný příběh.",
+          "hint": "Nejdřív čtyři `input`, pak jeden dlouhý f-string.",
+          "solution": "zvire = input(\"Zvíře: \")\nbarva = input(\"Barva: \")\nmisto = input(\"Místo: \")\njidlo = input(\"Jídlo: \")\nprint(f\"Jednou {barva} {zvire} šel do místa {misto} a snědl tam celé {jidlo}.\")",
+          "check": {
+            "cases": [
+              {
+                "in": [
+                  "pes",
+                  "modrý",
+                  "Praha",
+                  "pizza"
+                ],
+                "has": [
+                  "pes",
+                  "modrý",
+                  "praha",
+                  "pizza"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák uloží hodnotu do proměnné, zeptá se uživatele a ví, že `input` vrací text.",
+        "flow": [
+          [
+            5,
+            "Proměnná = krabička se jménem. Kreslit na tabuli."
+          ],
+          [
+            10,
+            "`input` a pozdrav podle jména."
+          ],
+          [
+            10,
+            "Problém `\"5\" + \"5\"` = 55, řešení `int()`."
+          ],
+          [
+            5,
+            "f-string jako pohodlnější `print`."
+          ],
+          [
+            15,
+            "Úkoly 1–3, rychlíci příběh."
+          ]
+        ],
+        "points": [
+          "`=` neznamená rovná se, ale ulož do.",
+          "`input` vždy vrací text, i když napíšu číslo.",
+          "Názvy proměnných bez mezer a bez háčků."
+        ],
+        "ask": [
+          {
+            "q": "Co vypíše `vek = 12` a pak `vek = vek + 1`?",
+            "a": "13, nejdřív se spočítá pravá strana."
+          },
+          {
+            "q": "Proč `\"5\" + \"5\"` je 55?",
+            "a": "Jsou to texty, `+` je slepí."
+          }
+        ],
+        "pitfalls": [
+          "Zapomenuté `f` před uvozovkami: vypíše se `{jmeno}` doslova.",
+          "`int(\"12.5\")` spadne: celé číslo nemá tečku."
+        ]
+      }
+    },
+    {
+      "id": "operatory",
+      "title": "Operátory",
+      "default_unlocked": true,
+      "summary": "Znaménka, která s hodnotami něco dělají: počítají, porovnávají, spojují podmínky.",
+      "atoms": [
+        {
+          "id": "pocitani",
+          "title": "Počítání",
+          "text": "`/` dělí s desetinnou tečkou, `//` celé dělení, `%` zbytek, `**` mocnina.",
+          "code": "print(7 / 2)\nprint(7 // 2)\nprint(7 % 2)\nprint(7 ** 2)",
+          "task": "7 bonbonů pro 2 děti: kolik dostane každé a kolik zbyde?"
+        },
+        {
+          "id": "pricti",
+          "title": "+=",
+          "text": "Zkrácený zápis: `body += 1` je totéž co `body = body + 1`.",
+          "code": "body = 0\nbody += 1\nbody += 1\nprint(body)",
+          "task": "Začni s `penize = 100`, odečti 30 a přičti 5. Použij `-=` a `+=`."
+        },
+        {
+          "id": "porovnani",
+          "title": "Porovnání",
+          "text": "`==` rovná se, `!=` nerovná se, `< > <= >=`. Výsledek je `True` nebo `False`.",
+          "code": "print(5 == 5)\nprint(5 != 5)\nprint(3 < 10)",
+          "task": "Co vypíše `print(\"a\" == \"A\")`? Proč?"
+        },
+        {
+          "id": "and-or",
+          "title": "and / or",
+          "text": "`and` – musí platit obojí. `or` – stačí jedno.",
+          "code": "vek = 12\nprint(vek >= 10 and vek <= 15)\nprint(vek < 6 or vek > 60)",
+          "task": "Napiš podmínku: číslo je mezi 1 a 100."
+        }
+      ],
+      "combos": [
+        {
+          "id": "cukrovi",
+          "title": "Dělení cukroví",
+          "text": "Kolik kusů dostane každý a kolik zbyde? Počet kusů a lidí zadá uživatel.",
+          "uses": [
+            "pocitani",
+            "int",
+            "fstring"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "sude-liche",
+          "level": 1,
+          "title": "Sudé, nebo liché",
+          "text": "Zeptej se na číslo a vypiš zbytek po dělení dvěma. Sudé číslo má zbytek 0.",
+          "hint": "`cislo % 2`",
+          "solution": "cislo = int(input(\"Číslo: \"))\nprint(cislo % 2)",
+          "check": {
+            "code": [
+              "%"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "7"
+                ],
+                "has": [
+                  "1"
+                ]
+              },
+              {
+                "in": [
+                  "8"
+                ],
+                "has": [
+                  "0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "bonbony",
+          "level": 1,
+          "title": "Bonbony",
+          "text": "Kolik bonbonů dostane každé dítě a kolik zbyde? Počet bonbonů a dětí zadá uživatel.",
+          "hint": "Celé dělení je `//`, zbytek `%`.",
+          "solution": "bonbony = int(input(\"Bonbony: \"))\ndeti = int(input(\"Děti: \"))\nprint(f\"Každé dostane {bonbony // deti}, zbyde {bonbony % deti}.\")",
+          "check": {
+            "code": [
+              "//",
+              "%"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "7",
+                  "2"
+                ],
+                "has": [
+                  "3",
+                  "1"
+                ]
+              },
+              {
+                "in": [
+                  "20",
+                  "6"
+                ],
+                "has": [
+                  "3",
+                  "2"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "prumer",
+          "level": 2,
+          "title": "Školní průměr",
+          "text": "Zeptej se na 4 známky a vypiš průměr na dvě desetinná místa.",
+          "hint": "Sečti, vyděl čtyřmi a použij `round(prumer, 2)`.",
+          "solution": "a = int(input(\"1. známka: \"))\nb = int(input(\"2. známka: \"))\nc = int(input(\"3. známka: \"))\nd = int(input(\"4. známka: \"))\nprint(round((a + b + c + d) / 4, 2))",
+          "check": {
+            "cases": [
+              {
+                "in": [
+                  "1",
+                  "2",
+                  "3",
+                  "3"
+                ],
+                "has": [
+                  "2.25"
+                ]
+              },
+              {
+                "in": [
+                  "1",
+                  "1",
+                  "2",
+                  "2"
+                ],
+                "has": [
+                  "1.5"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "int",
+            "input",
+            "pocitani"
+          ]
+        },
+        {
+          "id": "cas",
+          "level": 3,
+          "title": "Minuty na hodiny",
+          "text": "Uživatel zadá počet minut. Vypiš je jako hodiny a minuty, třeba `135` → `2 h 15 min`.",
+          "hint": "Hodina má 60 minut: `//` a `%`.",
+          "solution": "minuty = int(input(\"Minuty: \"))\nprint(f\"{minuty // 60} h {minuty % 60} min\")",
+          "check": {
+            "cases": [
+              {
+                "in": [
+                  "135"
+                ],
+                "has": [
+                  "2",
+                  "15"
+                ]
+              },
+              {
+                "in": [
+                  "61"
+                ],
+                "has": [
+                  "1"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák umí `// % **`, zkrácený zápis `+=` a porovnání s výsledkem True/False.",
+        "flow": [
+          [
+            5,
+            "Opakování: co vypíše program s `if` a věkem 12."
+          ],
+          [
+            8,
+            "Počítání, každý řádek nechat nejdřív hádat."
+          ],
+          [
+            2,
+            "Operátory a text, proč je `\"5\" + \"5\"` 55."
+          ],
+          [
+            5,
+            "`+=`, porovnání, `and` / `or`."
+          ],
+          [
+            15,
+            "Úkoly 1–3, rychlíci minuty na hodiny."
+          ]
+        ],
+        "points": [
+          "`//` a `%` na bonbonech: 7 pro 2 děti, každé 3, zbyde 1.",
+          "Desetinná čárka je v Pythonu tečka.",
+          "`=` ukládá, `==` porovnává."
+        ],
+        "ask": [
+          {
+            "q": "Kolik je `2 + 3 * 4`?",
+            "a": "14, násobení má přednost."
+          },
+          {
+            "q": "Je 17 sudé?",
+            "a": "`17 % 2` je 1, takže liché."
+          }
+        ],
+        "pitfalls": [
+          "Záměna `=` a `==` v podmínce dá SyntaxError.",
+          "Dělení nulou: ZeroDivisionError, ukázat schválně."
+        ]
+      }
+    },
+    {
+      "id": "podminky",
+      "title": "Podmínky",
+      "default_unlocked": true,
+      "summary": "Program se rozhoduje. Řádky pod podmínkou jsou odsazené.",
+      "atoms": [
+        {
+          "id": "if",
+          "title": "if",
+          "text": "Když podmínka platí, provede odsazené řádky. Za podmínkou je dvojtečka.",
+          "code": "heslo = input(\"Heslo: \")\nif heslo == \"tajne123\":\n    print(\"Vstup povolen\")",
+          "task": "Přidej druhý řádek pod `if`, který se vypíše jen při správném hesle."
+        },
+        {
+          "id": "else",
+          "title": "else",
+          "text": "Jinak. Provede se, když podmínka neplatí.",
+          "code": "cislo = int(input(\"Číslo: \"))\nif cislo % 2 == 0:\n    print(\"Sudé\")\nelse:\n    print(\"Liché\")",
+          "task": "Uprav program, aby rozlišil kladné a záporné číslo."
+        },
+        {
+          "id": "elif",
+          "title": "elif",
+          "text": "Jinak když. Python zkouší podmínky shora a provede první, která platí.",
+          "code": "vek = int(input(\"Věk: \"))\nif vek >= 15:\n    print(\"Velký\")\nelif vek >= 10:\n    print(\"Střední\")\nelse:\n    print(\"Malý\")",
+          "task": "Proč by nefungovalo dát `vek >= 10` jako první podmínku?"
+        }
+      ],
+      "combos": [
+        {
+          "id": "vysvedceni",
+          "title": "Průměr a vysvědčení",
+          "text": "K průměru vypiš, jaká známka asi bude na vysvědčení (pod 1,5 je 1…).",
+          "uses": [
+            "pocitani",
+            "elif"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "heslo",
+          "level": 1,
+          "title": "Heslo",
+          "text": "Když uživatel zadá `tajne123`, vypiš `Vstup povolen`, jinak `Přístup odepřen`.",
+          "hint": "`if heslo == \"tajne123\":` a pod tím `else:`.",
+          "solution": "heslo = input(\"Heslo: \")\nif heslo == \"tajne123\":\n    print(\"Vstup povolen\")\nelse:\n    print(\"Přístup odepřen\")",
+          "check": {
+            "code": [
+              "if"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "tajne123"
+                ],
+                "has": [
+                  "povolen"
+                ],
+                "not": [
+                  "odepřen"
+                ]
+              },
+              {
+                "in": [
+                  "heslo"
+                ],
+                "has": [
+                  "odepřen"
+                ],
+                "not": [
+                  "povolen"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "kladne",
+          "level": 1,
+          "title": "Kladné, záporné, nula",
+          "text": "Zeptej se na číslo a vypiš, jestli je kladné, záporné, nebo nula.",
+          "hint": "Tři možnosti = `if`, `elif`, `else`.",
+          "solution": "cislo = int(input(\"Číslo: \"))\nif cislo > 0:\n    print(\"Kladné\")\nelif cislo < 0:\n    print(\"Záporné\")\nelse:\n    print(\"Nula\")",
+          "check": {
+            "code": [
+              "elif"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "5"
+                ],
+                "has": [
+                  "kladné"
+                ],
+                "not": [
+                  "záporné",
+                  "nula"
+                ]
+              },
+              {
+                "in": [
+                  "-3"
+                ],
+                "has": [
+                  "záporné"
+                ],
+                "not": [
+                  "nula"
+                ]
+              },
+              {
+                "in": [
+                  "0"
+                ],
+                "has": [
+                  "nula"
+                ],
+                "not": [
+                  "kladné",
+                  "záporné"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "kviz",
+          "level": 2,
+          "title": "Kvíz",
+          "text": "Tři otázky, za každou správnou odpověď bod. Na konci vypiš body a hodnocení.",
+          "hint": "Začni `body = 0` a za správnou odpověď `body += 1`.",
+          "solution": "body = 0\nif input(\"Hlavní město Francie? \") == \"Paříž\":\n    body += 1\nif input(\"Kolik je 7 * 8? \") == \"56\":\n    body += 1\nif input(\"Jakou barvu má tráva? \") == \"zelená\":\n    body += 1\nprint(f\"Máš {body} bodů.\")\nif body == 3:\n    print(\"Výborně!\")\nelif body >= 1:\n    print(\"Dobrý začátek.\")\nelse:\n    print(\"Zkus to znovu.\")",
+          "check": {
+            "code": [
+              "if",
+              "+="
+            ],
+            "cases": [
+              {
+                "in": [
+                  "x",
+                  "x",
+                  "x"
+                ],
+                "has": [
+                  "0"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "input",
+            "if",
+            "elif",
+            "pricti"
+          ]
+        },
+        {
+          "id": "vstupne",
+          "level": 3,
+          "title": "Vstupné",
+          "text": "Do 6 let zdarma, do 15 let 50 Kč, od 65 let 60 Kč, jinak 120 Kč. Vypiš cenu podle věku.",
+          "hint": "Pořadí podmínek je důležité: od nejmenšího věku.",
+          "solution": "vek = int(input(\"Věk: \"))\nif vek < 6:\n    print(\"Zdarma\")\nelif vek <= 15:\n    print(\"50 Kč\")\nelif vek >= 65:\n    print(\"60 Kč\")\nelse:\n    print(\"120 Kč\")",
+          "check": {
+            "cases": [
+              {
+                "in": [
+                  "3"
+                ],
+                "has": [
+                  "zdarma"
+                ]
+              },
+              {
+                "in": [
+                  "10"
+                ],
+                "has": [
+                  "50"
+                ],
+                "not": [
+                  "120"
+                ]
+              },
+              {
+                "in": [
+                  "70"
+                ],
+                "has": [
+                  "60"
+                ]
+              },
+              {
+                "in": [
+                  "30"
+                ],
+                "has": [
+                  "120"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák napíše rozhodování `if / elif / else` se správným odsazením.",
+        "flow": [
+          [
+            5,
+            "Rozhodování v životě: když prší, vezmu deštník."
+          ],
+          [
+            10,
+            "`if` a dvojtečka, odsazení 4 mezery."
+          ],
+          [
+            5,
+            "`else` a `elif`, Python bere první platnou."
+          ],
+          [
+            20,
+            "Úkoly 1–3, rychlíci vstupné."
+          ]
+        ],
+        "points": [
+          "Za podmínkou je vždy dvojtečka.",
+          "Odsazení říká, co patří pod `if`.",
+          "`elif` se zkouší, jen když předchozí podmínky neplatily."
+        ],
+        "ask": [
+          {
+            "q": "Co vypíše program pro věk 12, když první podmínka je `vek >= 10`?",
+            "a": "Vždy první platnou větev, takže pořadí rozhoduje."
+          },
+          {
+            "q": "Proč `input() == 56` nikdy neplatí?",
+            "a": "`input` vrací text `\"56\"`."
+          }
+        ],
+        "pitfalls": [
+          "Míchání tabulátorů a mezer: IndentationError.",
+          "Porovnání textu je citlivé na velká písmena: `Paříž` vs `paříž`."
+        ]
+      }
+    },
+    {
+      "id": "cykly",
+      "title": "Cykly",
+      "default_unlocked": true,
+      "summary": "Počítač opakuje příkazy za tebe.",
+      "atoms": [
+        {
+          "id": "while",
+          "title": "while",
+          "text": "Opakuje, dokud podmínka platí. Když se nikdy nezmění, cyklus neskončí – zmáčkni Zastavit.",
+          "code": "cislo = 1\nwhile cislo <= 5:\n    print(cislo)\n    cislo += 1",
+          "task": "Odpočet `10, 9 … 1, START!`"
+        },
+        {
+          "id": "for",
+          "title": "for a range()",
+          "text": "Opakuje daný počet krát. `range(1, 6)` jsou čísla 1 až 5 – poslední už ne.",
+          "code": "for i in range(1, 6):\n    print(i)",
+          "task": "Vypiš čísla od 1 do 20."
+        },
+        {
+          "id": "break",
+          "title": "break",
+          "text": "Okamžitě ukončí cyklus. Často s `while True`.",
+          "code": "while True:\n    text = input(\"Napiš něco (konec): \")\n    if text == \"konec\":\n        break\n    print(\"Napsal jsi:\", text)",
+          "task": "Uprav program, aby se ukončil i slovem `stop`."
+        }
+      ],
+      "combos": [
+        {
+          "id": "nasobilka",
+          "title": "Násobilka",
+          "text": "Vypiš násobilku čísla, které zadá uživatel.",
+          "uses": [
+            "for",
+            "int",
+            "fstring"
+          ],
+          "code": "cislo = int(input(\"Jakou násobilku? \"))\nfor i in range(1, 11):\n    print(f\"{i} x {cislo} = {i * cislo}\")"
+        },
+        {
+          "id": "heslo-dokola",
+          "title": "Heslo dokola",
+          "text": "Ptej se na heslo, dokud ho uživatel neuhodne.",
+          "uses": [
+            "while",
+            "input",
+            "porovnani"
+          ]
+        },
+        {
+          "id": "soucet",
+          "title": "Součet 1–100",
+          "text": "Sečti všechna čísla od 1 do 100. Má vyjít 5050.",
+          "uses": [
+            "for",
+            "pricti"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "do-dvaceti",
+          "level": 1,
+          "title": "Čísla do 20",
+          "text": "Vypiš čísla od 1 do 20 pomocí `for`.",
+          "hint": "`range(1, 21)`, poslední číslo se nepočítá.",
+          "solution": "for i in range(1, 21):\n    print(i)",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "1",
+                  "20"
+                ],
+                "not": [
+                  "21"
+                ],
+                "minLines": 20
+              }
+            ]
+          }
+        },
+        {
+          "id": "odpocet",
+          "level": 1,
+          "title": "Odpočet",
+          "text": "Pomocí `while` vypiš `10, 9 … 1` a pak `START!`.",
+          "hint": "Začni na 10 a v cyklu odečítej `-= 1`.",
+          "solution": "n = 10\nwhile n >= 1:\n    print(n)\n    n -= 1\nprint(\"START!\")",
+          "check": {
+            "code": [
+              "while"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "10",
+                  "start"
+                ],
+                "minLines": 11
+              }
+            ]
+          }
+        },
+        {
+          "id": "soucet",
+          "level": 2,
+          "title": "Součet 1 až 100",
+          "text": "Sečti všechna čísla od 1 do 100. Má vyjít 5050.",
+          "hint": "Před cyklem `soucet = 0`, v cyklu `soucet += i`.",
+          "solution": "soucet = 0\nfor i in range(1, 101):\n    soucet += i\nprint(soucet)",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "5050"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "pyramida",
+          "level": 3,
+          "title": "Pyramida",
+          "text": "Zeptej se na výšku a nakresli pyramidu z hvězdiček.",
+          "hint": "Na řádku `i` je `i` hvězdiček: `\"*\" * i`. Mezery před nimi: `\" \" * (vyska - i)`.",
+          "solution": "vyska = int(input(\"Výška: \"))\nfor i in range(1, vyska + 1):\n    print(\" \" * (vyska - i) + \"*\" * (2 * i - 1))",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "3"
+                ],
+                "has": [
+                  "*****"
+                ],
+                "not": [
+                  "******"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák opakuje příkazy cyklem `for` a `while` a umí cyklus ukončit `break`.",
+        "flow": [
+          [
+            5,
+            "Proč cykly: vypsat 1 až 100 ručně?"
+          ],
+          [
+            10,
+            "`while`, počítadlo, nekonečný cyklus a tlačítko Zastavit."
+          ],
+          [
+            10,
+            "`for` a `range`, proč `range(1, 6)` končí u 5."
+          ],
+          [
+            5,
+            "`break` s `while True`."
+          ],
+          [
+            15,
+            "Úkoly 1–3, rychlíci pyramida."
+          ]
+        ],
+        "points": [
+          "`while` = dokud platí, `for` = tolikrát.",
+          "`range(a, b)` jde od `a` do `b - 1`.",
+          "Zapomenuté `n += 1` = nekonečný cyklus."
+        ],
+        "ask": [
+          {
+            "q": "Kolikrát proběhne `for i in range(3)`?",
+            "a": "Třikrát: 0, 1, 2."
+          },
+          {
+            "q": "Co se stane, když v `while` zapomenu `n += 1`?",
+            "a": "Cyklus nikdy neskončí."
+          }
+        ],
+        "pitfalls": [
+          "Odsazení: `print` mimo cyklus se provede jen jednou.",
+          "Proměnná pro součet uvnitř cyklu se pokaždé vynuluje."
+        ]
+      }
+    },
+    {
+      "id": "nahoda",
+      "title": "Náhoda",
+      "summary": "S náhodou, podmínkami a cykly vzniká opravdová hra.",
+      "atoms": [
+        {
+          "id": "import",
+          "title": "import",
+          "text": "Přidá do programu knihovnu. `random` umí náhodu.",
+          "code": "import random\nprint(random.randint(1, 6))",
+          "task": "Spusť program několikrát. Mění se výsledek?"
+        },
+        {
+          "id": "randint",
+          "title": "random.randint()",
+          "text": "Náhodné celé číslo v rozsahu, obě krajní hodnoty včetně.",
+          "code": "import random\nhod = random.randint(1, 6)\nif hod == 6:\n    print(\"Šestka!\")\nelse:\n    print(hod)",
+          "task": "Hoď dvěma kostkami a vypiš součet."
+        }
+      ],
+      "combos": [
+        {
+          "id": "trenazer",
+          "title": "Trenažér násobilky",
+          "text": "Pět náhodných příkladů na násobení, za každý správný bod.",
+          "uses": [
+            "randint",
+            "for",
+            "if",
+            "pricti"
+          ]
+        },
+        {
+          "id": "mince",
+          "title": "Sto hodů mincí",
+          "text": "Hoď mincí 100× a spočítej, kolikrát padla panna.",
+          "uses": [
+            "randint",
+            "for",
+            "if"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "kostka",
+          "level": 1,
+          "title": "Kostka",
+          "text": "Hoď kostkou a vypiš výsledek. Když padne 6, vypiš `Šestka!`.",
+          "hint": "`random.randint(1, 6)`",
+          "solution": "import random\nhod = random.randint(1, 6)\nprint(hod)\nif hod == 6:\n    print(\"Šestka!\")",
+          "check": {
+            "code": [
+              "randint"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "minLines": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "deset-hodu",
+          "level": 1,
+          "title": "Deset hodů",
+          "text": "Hoď kostkou 10× a vypiš všechny hody.",
+          "hint": "Hod dej dovnitř cyklu `for`.",
+          "solution": "import random\nfor i in range(10):\n    print(random.randint(1, 6))",
+          "check": {
+            "code": [
+              "randint",
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "minLines": 10
+              }
+            ]
+          }
+        },
+        {
+          "id": "hadej",
+          "level": 2,
+          "title": "Hádej číslo",
+          "text": "Počítač si myslí číslo 1–100. Říká Víc / Míň, dokud neuhodneš. Na konci vypiš počet pokusů.",
+          "hint": "`while tip != tajne:` a počítadlo `pokusy += 1`.",
+          "solution": "import random\ntajne = random.randint(1, 100)\ntip = 0\npokusy = 0\nwhile tip != tajne:\n    tip = int(input(\"Tip: \"))\n    pokusy += 1\n    if tip < tajne:\n        print(\"Víc!\")\n    elif tip > tajne:\n        print(\"Míň!\")\nprint(f\"Uhodl jsi na {pokusy} pokusů.\")",
+          "check": {
+            "code": [
+              "randint",
+              "while"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7",
+                  "8",
+                  "9",
+                  "10",
+                  "11",
+                  "12",
+                  "13",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "19",
+                  "20",
+                  "21",
+                  "22",
+                  "23",
+                  "24",
+                  "25",
+                  "26",
+                  "27",
+                  "28",
+                  "29",
+                  "30",
+                  "31",
+                  "32",
+                  "33",
+                  "34",
+                  "35",
+                  "36",
+                  "37",
+                  "38",
+                  "39",
+                  "40",
+                  "41",
+                  "42",
+                  "43",
+                  "44",
+                  "45",
+                  "46",
+                  "47",
+                  "48",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "53",
+                  "54",
+                  "55",
+                  "56",
+                  "57",
+                  "58",
+                  "59",
+                  "60",
+                  "61",
+                  "62",
+                  "63",
+                  "64",
+                  "65",
+                  "66",
+                  "67",
+                  "68",
+                  "69",
+                  "70",
+                  "71",
+                  "72",
+                  "73",
+                  "74",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "81",
+                  "82",
+                  "83",
+                  "84",
+                  "85",
+                  "86",
+                  "87",
+                  "88",
+                  "89",
+                  "90",
+                  "91",
+                  "92",
+                  "93",
+                  "94",
+                  "95",
+                  "96",
+                  "97",
+                  "98",
+                  "99",
+                  "100"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "randint",
+            "while",
+            "elif",
+            "pricti"
+          ]
+        },
+        {
+          "id": "sedm-pokusu",
+          "level": 3,
+          "title": "Jen 7 pokusů",
+          "text": "Uprav Hádej číslo: po 7 pokusech prohráváš a počítač prozradí číslo.",
+          "hint": "Podmínka cyklu: `while tip != tajne and pokusy < 7:`.",
+          "solution": "import random\ntajne = random.randint(1, 100)\ntip = 0\npokusy = 0\nwhile tip != tajne and pokusy < 7:\n    tip = int(input(\"Tip: \"))\n    pokusy += 1\n    if tip < tajne:\n        print(\"Víc!\")\n    elif tip > tajne:\n        print(\"Míň!\")\nif tip == tajne:\n    print(\"Vyhrál jsi!\")\nelse:\n    print(f\"Prohra, bylo to {tajne}.\")",
+          "check": {
+            "code": [
+              "randint",
+              "while"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák použije `import random` a postaví hru Hádej číslo z podmínek a cyklu.",
+        "flow": [
+          [
+            5,
+            "Kde je náhoda ve hrách: kostky, karty, nepřátelé."
+          ],
+          [
+            5,
+            "`import` a `random.randint`."
+          ],
+          [
+            10,
+            "Kostka, pak 10 hodů v cyklu."
+          ],
+          [
+            20,
+            "Hádej číslo společně krok po kroku."
+          ],
+          [
+            15,
+            "Úkoly, rychlíci 7 pokusů."
+          ]
+        ],
+        "points": [
+          "`import random` stačí jednou nahoře.",
+          "`randint(1, 6)` zahrnuje 1 i 6.",
+          "Hádej číslo = všechno dohromady: proměnné, podmínky, cyklus."
+        ],
+        "ask": [
+          {
+            "q": "Proč je `tip = 0` před cyklem?",
+            "a": "Aby podmínka `tip != tajne` šla poprvé vyhodnotit."
+          },
+          {
+            "q": "Jakou strategií uhodneš číslo nejrychleji?",
+            "a": "Půlením: 50, pak 25 nebo 75…"
+          }
+        ],
+        "pitfalls": [
+          "Soubor pojmenovaný `random.py` ve VS Code rozbije import.",
+          "`int(input())` spadne na prázdném vstupu."
+        ]
+      }
+    },
+    {
+      "id": "seznamy",
+      "title": "Seznamy",
+      "summary": "Víc hodnot v jedné proměnné.",
+      "atoms": [
+        {
+          "id": "seznam",
+          "title": "Seznam",
+          "text": "Hodnoty v hranatých závorkách. První prvek má index 0.",
+          "code": "hry = [\"Minecraft\", \"Fortnite\", \"Šachy\"]\nprint(hry[0])\nprint(len(hry))",
+          "task": "Vypiš poslední prvek seznamu. (Nápověda: `hry[-1]`.)"
+        },
+        {
+          "id": "append",
+          "title": "append()",
+          "text": "Přidá prvek na konec seznamu.",
+          "code": "nakup = []\nnakup.append(\"chleba\")\nnakup.append(\"mléko\")\nprint(nakup)",
+          "task": "Přidej do seznamu tři věci zadané uživatelem."
+        },
+        {
+          "id": "for-seznam",
+          "title": "for přes seznam",
+          "text": "Projde prvky jeden po druhém.",
+          "code": "for hra in [\"Minecraft\", \"Šachy\"]:\n    print(\"Hraju\", hra)",
+          "task": "Vypiš každý prvek seznamu s pořadovým číslem."
+        },
+        {
+          "id": "choice",
+          "title": "random.choice()",
+          "text": "Vybere náhodný prvek ze seznamu.",
+          "code": "import random\nprint(random.choice([\"Ano\", \"Ne\", \"Možná\"]))",
+          "task": "Náhodně vyber, kdo dnes umývá tabuli."
+        }
+      ],
+      "combos": [
+        {
+          "id": "vestirna",
+          "title": "Věštírna",
+          "text": "Odpovídá náhodně na otázky, dokud nepřijde prázdný řádek.",
+          "uses": [
+            "choice",
+            "while",
+            "break"
+          ]
+        },
+        {
+          "id": "prumer-libovolny",
+          "title": "Průměr libovolně známek",
+          "text": "Známky do seznamu, průměr `sum(z) / len(z)`.",
+          "uses": [
+            "append",
+            "pocitani",
+            "while"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "hry",
+          "level": 1,
+          "title": "Oblíbené hry",
+          "text": "Udělej seznam 5 her a vypiš každou na samostatný řádek.",
+          "hint": "`for hra in hry:`",
+          "solution": "hry = [\"Minecraft\", \"Šachy\", \"Fortnite\", \"Tetris\", \"Pexeso\"]\nfor hra in hry:\n    print(hra)",
+          "check": {
+            "code": [
+              "[",
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "minLines": 5
+              }
+            ]
+          }
+        },
+        {
+          "id": "nakup",
+          "level": 2,
+          "title": "Nákupní seznam",
+          "text": "Ptej se na položky, dokud uživatel nenapíše prázdný řádek. Pak je vypiš i s počtem.",
+          "hint": "Prázdný vstup je `\"\"`. Počet je `len(seznam)`.",
+          "solution": "nakup = []\nwhile True:\n    vec = input(\"Položka: \")\n    if vec == \"\":\n        break\n    nakup.append(vec)\nprint(f\"Máš {len(nakup)} položek:\")\nfor vec in nakup:\n    print(\"-\", vec)",
+          "check": {
+            "code": [
+              "append"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "chleba",
+                  "mléko",
+                  ""
+                ],
+                "has": [
+                  "chleba",
+                  "mléko",
+                  "2"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "append",
+            "while",
+            "for-seznam"
+          ]
+        },
+        {
+          "id": "prezdivky",
+          "level": 2,
+          "title": "Generátor přezdívek",
+          "text": "Ze dvou seznamů (přídavná jména a zvířata) slož náhodnou přezdívku, třeba `Rychlý Tučňák`.",
+          "hint": "Dvakrát `random.choice`.",
+          "solution": "import random\njmena = [\"Rychlý\", \"Líný\", \"Statečný\", \"Tajemný\"]\nzvirata = [\"Tučňák\", \"Jezevec\", \"Drak\", \"Lenochod\"]\nprint(random.choice(jmena), random.choice(zvirata))",
+          "check": {
+            "code": [
+              "choice"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "minLines": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "prumer-seznam",
+          "level": 3,
+          "title": "Průměr libovolných známek",
+          "text": "Načítej známky do prázdného řádku a vypiš průměr i nejhorší známku.",
+          "hint": "`sum(z) / len(z)` a `max(z)`.",
+          "solution": "znamky = []\nwhile True:\n    z = input(\"Známka: \")\n    if z == \"\":\n        break\n    znamky.append(int(z))\nprint(round(sum(znamky) / len(znamky), 2))\nprint(\"Nejhorší:\", max(znamky))",
+          "check": {
+            "code": [
+              "append"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "1",
+                  "2",
+                  "3",
+                  ""
+                ],
+                "has": [
+                  "2",
+                  "3"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák vytvoří seznam, přidává do něj a prochází ho cyklem.",
+        "flow": [
+          [
+            5,
+            "Proč seznam: 30 proměnných na 30 známek?"
+          ],
+          [
+            10,
+            "Seznam, index od 0, `len`."
+          ],
+          [
+            10,
+            "`append` a `for` přes seznam."
+          ],
+          [
+            5,
+            "`random.choice` a Věštírna."
+          ],
+          [
+            15,
+            "Úkoly, rychlíci průměr."
+          ]
+        ],
+        "points": [
+          "Index začíná nulou, poslední prvek je `[-1]`.",
+          "`append` přidává na konec.",
+          "`for x in seznam` projde všechny prvky."
+        ],
+        "ask": [
+          {
+            "q": "Co je `hry[1]` v `[\"A\", \"B\", \"C\"]`?",
+            "a": "B, počítá se od nuly."
+          },
+          {
+            "q": "Jak zjistím počet prvků?",
+            "a": "`len(seznam)`."
+          }
+        ],
+        "pitfalls": [
+          "IndexError při `seznam[len(seznam)]`.",
+          "Průměr prázdného seznamu: dělení nulou."
+        ]
+      }
+    },
+    {
+      "id": "funkce",
+      "title": "Funkce",
+      "summary": "Vlastní příkazy. Napíšeš jednou, použiješ kolikrát chceš.",
+      "atoms": [
+        {
+          "id": "def",
+          "title": "def",
+          "text": "Definuje funkci. Tělo je odsazené, spustí se až voláním.",
+          "code": "def pozdrav():\n    print(\"Ahoj!\")\n\npozdrav()\npozdrav()",
+          "task": "Napiš funkci, která vypíše čáru z 20 pomlček."
+        },
+        {
+          "id": "parametr",
+          "title": "Parametr",
+          "text": "Hodnota, kterou funkci předáš v závorce.",
+          "code": "def pozdrav(jmeno):\n    print(f\"Ahoj {jmeno}!\")\n\npozdrav(\"Eva\")",
+          "task": "Funkce `ramecek(text)` vypíše text v rámečku."
+        },
+        {
+          "id": "return",
+          "title": "return",
+          "text": "Vrátí výsledek tomu, kdo funkci zavolal.",
+          "code": "def soucet(a, b):\n    return a + b\n\nprint(soucet(2, 3))",
+          "task": "Funkce `je_sude(n)` vrátí `True` nebo `False`."
+        }
+      ],
+      "combos": [
+        {
+          "id": "kostka-n",
+          "title": "Kostka s n stěnami",
+          "text": "Funkce `hod(steny)` vrátí náhodný hod.",
+          "uses": [
+            "parametr",
+            "return",
+            "randint"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cara",
+          "level": 1,
+          "title": "Čára",
+          "text": "Napiš funkci `cara()`, která vypíše 20 pomlček. Zavolej ji třikrát.",
+          "hint": "`def cara():` a uvnitř `print(\"-\" * 20)`.",
+          "solution": "def cara():\n    print(\"-\" * 20)\n\ncara()\ncara()\ncara()",
+          "check": {
+            "code": [
+              "def cara"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "--------------------"
+                ],
+                "minLines": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "ramecek-f",
+          "level": 2,
+          "title": "Rámeček",
+          "text": "Funkce `ramecek(text)` vypíše text v rámečku z hvězdiček přesně podle jeho délky.",
+          "hint": "Délka rámečku je `len(text) + 4`.",
+          "solution": "def ramecek(text):\n    print(\"*\" * (len(text) + 4))\n    print(f\"* {text} *\")\n    print(\"*\" * (len(text) + 4))\n\nramecek(\"Ahoj\")",
+          "check": {
+            "code": [
+              "def ramecek",
+              "len("
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "*"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "je-sude",
+          "level": 2,
+          "title": "je_sude",
+          "text": "Funkce `je_sude(n)` vrátí `True` pro sudé číslo, jinak `False`.",
+          "hint": "`return n % 2 == 0`",
+          "solution": "def je_sude(n):\n    return n % 2 == 0\n\nprint(je_sude(4))\nprint(je_sude(7))",
+          "check": {
+            "code": [
+              "def je_sude",
+              "return"
+            ],
+            "cases": [
+              {
+                "in": [],
+                "has": [
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "knp",
+          "level": 3,
+          "title": "Kámen, nůžky, papír",
+          "text": "Hraj do tří vítězství. Použij funkce `tah_pocitace()` a `kdo_vyhral(hrac, pocitac)`.",
+          "hint": "`kdo_vyhral` vrací `\"hrac\"`, `\"pocitac\"` nebo `\"remiza\"`.",
+          "solution": "import random\n\ndef tah_pocitace():\n    return random.choice([\"kámen\", \"nůžky\", \"papír\"])\n\ndef kdo_vyhral(hrac, pocitac):\n    if hrac == pocitac:\n        return \"remiza\"\n    vyhry = {\"kámen\": \"nůžky\", \"nůžky\": \"papír\", \"papír\": \"kámen\"}\n    if vyhry[hrac] == pocitac:\n        return \"hrac\"\n    return \"pocitac\"\n\nja = 0\non = 0\nwhile ja < 3 and on < 3:\n    hrac = input(\"kámen, nůžky, papír: \")\n    pc = tah_pocitace()\n    v = kdo_vyhral(hrac, pc)\n    print(\"Počítač:\", pc)\n    if v == \"hrac\":\n        ja += 1\n    elif v == \"pocitac\":\n        on += 1\n    print(f\"{ja} : {on}\")",
+          "check": {
+            "code": [
+              "def tah_pocitace",
+              "def kdo_vyhral",
+              "return"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen",
+                  "kámen"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "return",
+            "choice",
+            "while",
+            "elif"
+          ]
+        }
+      ],
+      "notes": {
+        "goal": "Žák napíše vlastní funkci s parametrem a s `return`.",
+        "flow": [
+          [
+            5,
+            "Proč funkce: stejný kód 5× za sebou."
+          ],
+          [
+            10,
+            "`def` bez parametru, volání."
+          ],
+          [
+            10,
+            "Parametr a `return`, rozdíl mezi `print` a `return`."
+          ],
+          [
+            20,
+            "Úkoly, rychlíci Kámen, nůžky, papír."
+          ]
+        ],
+        "points": [
+          "Funkce se spustí až zavoláním.",
+          "`return` vrací hodnotu, `print` jen vypisuje.",
+          "Definice funkce musí být nad jejím voláním."
+        ],
+        "ask": [
+          {
+            "q": "Co vypíše `print(soucet(2, 3))`, když funkce jen `print`uje a nemá `return`?",
+            "a": "5 a pak None."
+          },
+          {
+            "q": "Proč se po `def` nic nestane?",
+            "a": "Funkci jsme jen definovali, ne zavolali."
+          }
+        ],
+        "pitfalls": [
+          "Zavolání funkce před její definicí: NameError.",
+          "Zapomenuté závorky: `cara` místo `cara()`."
+        ]
+      }
+    },
+    {
+      "id": "text",
+      "title": "Text",
+      "summary": "Text se chová skoro jako seznam písmen.",
+      "atoms": [
+        {
+          "id": "len-text",
+          "title": "Délka a písmena",
+          "text": "`len(s)` je počet znaků, `s[0]` první znak, `s[::-1]` pozpátku.",
+          "code": "slovo = \"Python\"\nprint(len(slovo))\nprint(slovo[0])\nprint(slovo[::-1])",
+          "task": "Vypiš svoje jméno pozpátku."
+        },
+        {
+          "id": "metody",
+          "title": "upper() a lower()",
+          "text": "Velká a malá písmena. Hodí se k porovnání odpovědí.",
+          "code": "odpoved = \"PRAHA\"\nprint(odpoved.lower() == \"praha\")",
+          "task": "Uprav kvíz, aby nevadila velká písmena."
+        },
+        {
+          "id": "in-text",
+          "title": "in",
+          "text": "Zjistí, jestli je písmeno nebo slovo v textu.",
+          "code": "print(\"y\" in \"Python\")\nprint(\"z\" in \"Python\")",
+          "task": "Zeptej se na větu a vypiš, jestli obsahuje slovo „python“."
+        }
+      ],
+      "combos": [
+        {
+          "id": "samohlasky",
+          "title": "Počet samohlásek",
+          "text": "Projdi větu písmeno po písmenu a spočítej samohlásky.",
+          "uses": [
+            "for-seznam",
+            "in-text",
+            "pricti"
+          ]
+        },
+        {
+          "id": "sibenice",
+          "title": "Šibenice",
+          "text": "Hádej slovo po písmenech, máš 6 životů.",
+          "uses": [
+            "in-text",
+            "while",
+            "append",
+            "choice"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "pozpatku",
+          "level": 1,
+          "title": "Jméno pozpátku",
+          "text": "Vypiš svoje jméno pozpátku a velkými písmeny.",
+          "hint": "`jmeno[::-1].upper()`",
+          "solution": "jmeno = input(\"Jméno: \")\nprint(jmeno[::-1].upper())",
+          "check": {
+            "code": [
+              "[::-1]",
+              "upper"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "Eva"
+                ],
+                "has": [
+                  "AVE"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "samohlasky-t",
+          "level": 2,
+          "title": "Samohlásky",
+          "text": "Spočítej samohlásky ve větě od uživatele.",
+          "hint": "Projdi větu `for pismeno in veta:` a testuj `in \"aeiouyáéíóúůý\"`.",
+          "solution": "veta = input(\"Věta: \").lower()\npocet = 0\nfor p in veta:\n    if p in \"aeiouyáéíóúůýě\":\n        pocet += 1\nprint(pocet)",
+          "check": {
+            "code": [
+              "for"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "ahoj svete"
+                ],
+                "has": [
+                  "4"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "palindrom-t",
+          "level": 2,
+          "title": "Palindrom",
+          "text": "Zjisti, jestli se slovo čte stejně pozpátku (kajak, nepotopen).",
+          "hint": "Porovnej `slovo` a `slovo[::-1]`.",
+          "solution": "slovo = input(\"Slovo: \").lower()\nif slovo == slovo[::-1]:\n    print(\"Palindrom\")\nelse:\n    print(\"Není palindrom\")",
+          "check": {
+            "cases": [
+              {
+                "in": [
+                  "kajak"
+                ],
+                "has": [
+                  "palindrom"
+                ],
+                "not": [
+                  "ne"
+                ]
+              },
+              {
+                "in": [
+                  "auto"
+                ],
+                "has": [
+                  "ne"
+                ]
+              }
+            ]
+          },
+          "uses": [
+            "len-text",
+            "metody",
+            "if"
+          ]
+        },
+        {
+          "id": "sifra",
+          "level": 3,
+          "title": "Šifra",
+          "text": "Posuň každé písmeno o jedno dál: `ahoj` → `bipk`.",
+          "hint": "`chr(ord(p) + 1)`",
+          "solution": "text = input(\"Text: \")\nvysledek = \"\"\nfor p in text:\n    vysledek += chr(ord(p) + 1)\nprint(vysledek)",
+          "check": {
+            "code": [
+              "ord",
+              "chr"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "ahoj"
+                ],
+                "has": [
+                  "bipk"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák pracuje s textem jako se seznamem písmen a umí `upper`, `lower`, `in`.",
+        "flow": [
+          [
+            5,
+            "Text je řada písmen, ukázat index."
+          ],
+          [
+            10,
+            "`len`, `[0]`, `[::-1]`."
+          ],
+          [
+            5,
+            "`upper`, `lower`, `in`."
+          ],
+          [
+            25,
+            "Úkoly, společně Šibenice (spojení)."
+          ]
+        ],
+        "points": [
+          "Text se nedá měnit, jen vytvořit nový.",
+          "`.lower()` před porovnáním odpovědí.",
+          "`in` funguje pro písmena i celá slova."
+        ],
+        "ask": [
+          {
+            "q": "Co vypíše `\"Python\"[0]`?",
+            "a": "P."
+          },
+          {
+            "q": "Jak udělat kvíz necitlivý na velká písmena?",
+            "a": "Porovnat `odpoved.lower()`."
+          }
+        ],
+        "pitfalls": [
+          "`slovo[::-1]` vs `slovo[-1]`: celé pozpátku vs poslední písmeno.",
+          "Háčky a čárky jsou jiná písmena než bez nich."
+        ]
+      }
+    },
+    {
+      "id": "zelva",
+      "title": "Želva",
+      "summary": "Pero, které jezdí po obrazovce. Obrazce kreslíš cykly.",
+      "atoms": [
+        {
+          "id": "turtle",
+          "title": "Želva",
+          "text": "`forward` jde dopředu, `left` a `right` otáčí o stupně.",
+          "code": "import turtle\nt = turtle.Turtle()\nt.forward(100)\nt.left(90)\nt.forward(100)",
+          "task": "Nakresli písmeno L."
+        },
+        {
+          "id": "barva",
+          "title": "Barva a rychlost",
+          "text": "`t.color(\"red\")` mění barvu, `t.speed(0)` kreslí nejrychleji.",
+          "code": "import turtle\nt = turtle.Turtle()\nt.color(\"blue\")\nt.forward(120)",
+          "task": "Nakresli dvě čáry dvěma barvami."
+        }
+      ],
+      "combos": [
+        {
+          "id": "mnohouhelnik",
+          "title": "Mnohoúhelník",
+          "text": "Zeptej se na počet stran a nakresli ho. Otočení je `360 / strany`.",
+          "uses": [
+            "turtle",
+            "for",
+            "int"
+          ],
+          "code": "import turtle\nt = turtle.Turtle()\nstrany = 6\nfor i in range(strany):\n    t.forward(80)\n    t.left(360 / strany)"
+        },
+        {
+          "id": "kytka",
+          "title": "Barevná kytka",
+          "text": "36 čtverců, každý pootočený o 10° a jinou barvou ze seznamu.",
+          "uses": [
+            "turtle",
+            "for",
+            "seznam",
+            "barva"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "ctverec",
+          "level": 1,
+          "title": "Čtverec",
+          "text": "Nakresli čtverec pomocí cyklu `for`.",
+          "hint": "4× `forward` a `left(90)`.",
+          "solution": "import turtle\nt = turtle.Turtle()\nfor i in range(4):\n    t.forward(100)\n    t.left(90)",
+          "check": {
+            "code": [
+              "turtle",
+              "for",
+              "forward"
+            ],
+            "run": false
+          }
+        },
+        {
+          "id": "hvezda",
+          "level": 2,
+          "title": "Hvězda",
+          "text": "Nakresli pěticípou hvězdu.",
+          "hint": "5× dopředu a otočit o 144°.",
+          "solution": "import turtle\nt = turtle.Turtle()\nfor i in range(5):\n    t.forward(150)\n    t.right(144)",
+          "check": {
+            "code": [
+              "turtle",
+              "144"
+            ],
+            "run": false
+          }
+        },
+        {
+          "id": "spirala",
+          "level": 2,
+          "title": "Spirála",
+          "text": "V cyklu prodlužuj čáru, ať vznikne spirála.",
+          "hint": "`t.forward(i * 2)` a `t.left(91)`.",
+          "solution": "import turtle\nt = turtle.Turtle()\nt.speed(0)\nfor i in range(100):\n    t.forward(i * 2)\n    t.left(91)",
+          "check": {
+            "code": [
+              "turtle",
+              "for",
+              "forward"
+            ],
+            "run": false
+          }
+        },
+        {
+          "id": "kytka-t",
+          "level": 3,
+          "title": "Duhová kytka",
+          "text": "36 čtverců, každý pootočený o 10° a jinou barvou ze seznamu.",
+          "hint": "Barvu vyber `barvy[i % len(barvy)]`.",
+          "solution": "import turtle\nt = turtle.Turtle()\nt.speed(0)\nbarvy = [\"red\", \"orange\", \"gold\", \"green\", \"blue\", \"purple\"]\nfor i in range(36):\n    t.color(barvy[i % len(barvy)])\n    for j in range(4):\n        t.forward(80)\n        t.left(90)\n    t.left(10)",
+          "check": {
+            "code": [
+              "turtle",
+              "for",
+              "color"
+            ],
+            "run": false
+          }
+        }
+      ],
+      "notes": {
+        "goal": "Žák kreslí obrazce cykly a spočítá úhel otočení `360 / strany`.",
+        "flow": [
+          [
+            5,
+            "Želva jako robot s perem."
+          ],
+          [
+            10,
+            "Čára, otočení, čtverec bez cyklu a pak s cyklem."
+          ],
+          [
+            5,
+            "Úhel `360 / strany`."
+          ],
+          [
+            25,
+            "Úkoly, volné kreslení."
+          ]
+        ],
+        "points": [
+          "Želva se otáčí o vnější úhel.",
+          "Cyklus ušetří opisování.",
+          "`t.speed(0)` pro velké obrazce."
+        ],
+        "ask": [
+          {
+            "q": "O kolik stupňů se otočit u šestiúhelníku?",
+            "a": "360 / 6 = 60."
+          },
+          {
+            "q": "Proč hvězda používá 144°?",
+            "a": "Želva musí za 5 kroků opsat 2 celé otáčky: 720 / 5."
+          }
+        ],
+        "pitfalls": [
+          "Soubor `turtle.py` ve VS Code rozbije import.",
+          "Ve VS Code okno zmizí: na konec `turtle.done()`."
+        ]
+      }
+    },
+    {
+      "id": "projekt",
+      "title": "Vlastní projekt",
+      "summary": "Všechno dohromady. Vyber si hru a postav ji po kouscích.",
+      "atoms": [
+        {
+          "id": "plan",
+          "title": "Plán",
+          "text": "Napiš na papír 3–5 věcí, které hra umí. Začni tou nejmenší.",
+          "code": "# 1. zeptat se hráče na jméno\n# 2. náhodné číslo\n# 3. hádání v cyklu\n# 4. počítání pokusů",
+          "task": "Napiš plán své hry jako komentáře."
+        },
+        {
+          "id": "menu",
+          "title": "Menu v cyklu",
+          "text": "Kostra, která se hodí skoro do každé hry.",
+          "code": "while True:\n    volba = input(\"1) Hrát  2) Konec: \")\n    if volba == \"1\":\n        print(\"Hra začíná…\")\n    elif volba == \"2\":\n        break",
+          "task": "Přidej volbu Pravidla."
+        }
+      ],
+      "combos": [
+        {
+          "id": "dobrodruzstvi",
+          "title": "Textové dobrodružství",
+          "text": "Místnosti, předměty v batohu, životy, náhodní nepřátelé.",
+          "uses": [
+            "def",
+            "append",
+            "in-text",
+            "randint"
+          ]
+        },
+        {
+          "id": "bankomat",
+          "title": "Bankomat",
+          "text": "PIN, zůstatek, výběr, vklad, menu v cyklu.",
+          "uses": [
+            "menu",
+            "int",
+            "pricti",
+            "if"
+          ]
+        },
+        {
+          "id": "velky-kviz",
+          "title": "Velký kvíz",
+          "text": "Otázky v seznamu, náhodné pořadí (`random.shuffle`), skóre.",
+          "uses": [
+            "seznam",
+            "for-seznam",
+            "pricti",
+            "metody"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "id": "plan-t",
+          "level": 1,
+          "title": "Plán hry",
+          "text": "Napiš do komentářů 3–5 věcí, které tvoje hra umí. Seřaď je od nejjednodušší.",
+          "hint": "Každý bod by měl jít naprogramovat za 10 minut.",
+          "solution": "# 1. přivítat hráče jménem\n# 2. náhodné číslo\n# 3. hádání v cyklu\n# 4. počítání pokusů\n# 5. hrát znovu"
+        },
+        {
+          "id": "znovu",
+          "level": 2,
+          "title": "Hrát znovu?",
+          "text": "Obal hru do cyklu, který se na konci zeptá `Hrát znovu? (ano/ne)`.",
+          "hint": "`while True:` a na konci `if input(...) != \"ano\": break`.",
+          "solution": "while True:\n    print(\"Hra probíhá…\")\n    if input(\"Hrát znovu? (ano/ne) \") != \"ano\":\n        break\nprint(\"Díky za hru!\")",
+          "check": {
+            "code": [
+              "while",
+              "break"
+            ],
+            "cases": [
+              {
+                "in": [
+                  "ne"
+                ],
+                "minLines": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "prvni-verze",
+          "level": 3,
+          "title": "První funkční verze",
+          "text": "Naprogramuj první dva body svého plánu a dej hru vyzkoušet sousedovi.",
+          "hint": "Ptej se souseda, co ho zmátlo, a to oprav jako první.",
+          "solution": "# Řešení je hra každého žáka."
+        }
+      ],
+      "notes": {
+        "goal": "Žák dotáhne vlastní malou hru a za 2 minuty ji představí.",
+        "flow": [
+          [
+            10,
+            "Výběr hry a plán na papír."
+          ],
+          [
+            60,
+            "Práce, chodit mezi žáky."
+          ],
+          [
+            15,
+            "Vyzkoušet hru u souseda."
+          ],
+          [
+            5,
+            "Co příště."
+          ]
+        ],
+        "points": [
+          "Malá hra, která funguje, je lepší než velká rozdělaná.",
+          "Ukládat často, ve VS Code Ctrl+S.",
+          "Při prezentaci: co hra dělá a co bylo nejtěžší."
+        ],
+        "ask": [
+          {
+            "q": "Co tvoje hra umí teď?",
+            "a": "Nechat ukázat běžící verzi."
+          },
+          {
+            "q": "Co bylo nejtěžší?",
+            "a": "Dobrá otázka na závěrečnou prezentaci."
+          }
+        ],
+        "pitfalls": [
+          "Příliš velký plán: pomoct škrtat.",
+          "Kopírování cizího kódu bez pochopení: nechat vysvětlit řádek."
+        ]
+      }
+    },
+    {
+      "id": "opakovani",
+      "title": "Opakování",
+      "summary": "Krátký kvíz na začátek lekce. Učitel otevře hru, připojíš se svým účtem a odpovídáš na čas. Za rychlou správnou odpověď je víc bodů.",
+      "quizzes": [
+        {
+          "id": "opakovani-1",
+          "title": "Opakování 1",
+          "summary": "Proměnné, print a input, jednoduché podmínky.",
+          "questions": [
+            {
+              "q": "Co je proměnná?",
+              "options": [
+                "Pojmenované místo, kam si program uloží hodnotu",
+                "Příkaz, který něco vypíše",
+                "Chyba v programu",
+                "Jiný název pro číslo"
+              ],
+              "answer": 0,
+              "time": 20
+            },
+            {
+              "q": "Které jméno proměnné Python dovolí?",
+              "options": [
+                "2body",
+                "pocet bodu",
+                "pocet_bodu",
+                "moje-body"
+              ],
+              "answer": 2,
+              "time": 20
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "x = 5\nx = x + 3\nprint(x)",
+              "options": [
+                "5",
+                "8",
+                "53",
+                "x + 3"
+              ],
+              "answer": 1,
+              "time": 30
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "jmeno = \"Eva\"\nprint(\"Ahoj \" + jmeno)",
+              "options": [
+                "Ahoj jmeno",
+                "Ahoj Eva",
+                "\"Ahoj \" + jmeno",
+                "Chybu"
+              ],
+              "answer": 1,
+              "time": 30
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "print(\"5\" + \"5\")",
+              "options": [
+                "10",
+                "55",
+                "Chybu",
+                "5 5"
+              ],
+              "answer": 1,
+              "time": 20
+            },
+            {
+              "q": "Co vrátí input(), když napíšeš 12?",
+              "options": [
+                "Číslo 12",
+                "Text \"12\"",
+                "Nic",
+                "Chybu"
+              ],
+              "answer": 1,
+              "time": 20
+            },
+            {
+              "q": "Uživatel napíše 12. Co se stane?",
+              "code": "vek = input(\"Věk: \")\nprint(vek + 1)",
+              "options": [
+                "Vypíše 13",
+                "Vypíše 121",
+                "Skončí chybou",
+                "Vypíše 12"
+              ],
+              "answer": 2,
+              "time": 30
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "a = 7\nb = 2\nprint(a // b, a % b)",
+              "options": [
+                "3.5 0",
+                "3 1",
+                "3 2",
+                "1 3"
+              ],
+              "answer": 1,
+              "time": 30
+            },
+            {
+              "q": "Kterým znakem v podmínce zjistíš, jestli se dvě věci rovnají?",
+              "options": [
+                "=",
+                "==",
+                "!=",
+                "=>"
+              ],
+              "answer": 1,
+              "time": 20
+            },
+            {
+              "q": "Co program vypíše?",
+              "code": "x = 10\nif x > 5:\n    print(\"velké\")\nelse:\n    print(\"malé\")",
+              "options": [
+                "velké",
+                "malé",
+                "velké malé",
+                "Nic"
+              ],
+              "answer": 0,
+              "time": 30
+            },
+            {
+              "q": "Co vypíše tahle kalkulačka?",
+              "code": "a = 6\nb = 3\nznak = \"-\"\nif znak == \"+\":\n    print(a + b)\nelif znak == \"-\":\n    print(a - b)\nelse:\n    print(\"Neznám\")",
+              "options": [
+                "9",
+                "3",
+                "Neznám",
+                "6 - 3"
+              ],
+              "answer": 1,
+              "time": 30
+            },
+            {
+              "q": "Co se stane?",
+              "code": "x = 3\nif x == 3:\nprint(\"tři\")",
+              "options": [
+                "Vypíše tři",
+                "Nevypíše nic",
+                "Skončí chybou kvůli odsazení",
+                "Vypíše 3"
+              ],
+              "answer": 2,
+              "time": 30
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

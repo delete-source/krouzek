@@ -1,0 +1,29 @@
+[Unit]
+Description=Python krouzek API (odemykani sekci)
+After=network.target
+
+[Service]
+User=krouzek
+Group=krouzek
+ExecStart=/usr/bin/python3 /opt/krouzek/app.py serve
+StateDirectory=krouzek
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

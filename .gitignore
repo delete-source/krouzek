@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Lokální data vývojového serveru (python3 server/app.py --dev)
+server/.data/
+
+# Pracovní poznámky mimo web
+/plan.md
+/body-lekce-*.md
+/pracovni-listy.md
+/DESIGN.md
+/PRODUCT.md
+.impeccable/
+CLAUDE.md
+.claude/
+
+# Editor a systém
+.vscode/
+.idea/
+.DS_Store
