@@ -414,13 +414,10 @@ class AccountTest(QuizBase):
         status, view, _ = att(action="add_student", name="Kateryna Kondrat", born="2013-02-03")
         tonda, katka = [s["id"] for s in view["students"]]
 
-        def link(name):
-            self.store.backoff.clear()                                    # backoff po špatném pokusu přeskočit
-            return self.req("POST", "/api/account/link", {"name": name}, cookie=eva)
-        self.assertEqual(link("Pepa Novák")[0], 409)                      # jméno v seznamu není
-        status, body, _ = link("navratil antonin")                        # bez diakritiky, obrácené pořadí
-        self.assertEqual((status, body), (200, {"real": "Antonín Navrátil"}))
-        self.assertEqual(link("Kateryna Kondrat")[0], 409)                # podruhé se propojit nejde
+        self.assertEqual(self.req("POST", "/api/account/link", {"name": "Antonín Navrátil"}, cookie=eva)[0], 404)  # propojuje jen učitel
+        self.assertEqual(att(action="link", id=tonda, nick="Nikdo")[0], 409)
+        self.assertEqual(att(action="link", id=tonda, nick="eva")[0], 200)
+        self.assertEqual(att(action="link", id=katka, nick="Eva")[0], 409)        # jeden účet = jeden žák
         me = json.dumps(self.req("GET", "/api/account/me", cookie=eva)[1]) + json.dumps(self.req("GET", "/api/topics", cookie=eva)[1])
         for private in ("rodic@example.cz", "2014-05-01", "Kondrat"):
             self.assertNotIn(private, me)                                 # žák nevidí osobní údaje ani cizí jména
