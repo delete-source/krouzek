@@ -1,0 +1,10 @@
+[Unit]
+Description=Záloha dat Python kroužku každý čtvrtek po lekci
+
+[Timer]
+OnCalendar=Thu 21:00 Europe/Prague
+# Když server ve čtvrtek neběží, záloha proběhne hned po startu
+Persistent=true
+
+[Install]
+WantedBy=timers.target

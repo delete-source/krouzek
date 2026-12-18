@@ -1,0 +1,16 @@
+[Unit]
+Description=Záloha dat Python kroužku (/var/lib/krouzek)
+
+[Service]
+Type=oneshot
+# Zálohy obsahují osobní údaje dětí: jen root
+UMask=0077
+ExecStart=/bin/sh -c 'mkdir -p /var/backups/krouzek && chmod 700 /var/backups/krouzek && tar -czf /var/backups/krouzek/krouzek-$(date +%%F).tar.gz -C /var/lib krouzek'
+# Drží se posledních 8 týdnů, maže se jen ve složce záloh
+ExecStartPost=/usr/bin/find /var/backups/krouzek -name krouzek-*.tar.gz -mtime +56 -delete
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/backups
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
