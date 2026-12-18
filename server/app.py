@@ -21,7 +21,6 @@ import secrets
 import sys
 import threading
 import time
-import unicodedata
 from datetime import date, datetime
 from http import HTTPStatus
 from http.cookies import SimpleCookie
@@ -420,30 +419,6 @@ class Store:
                 raise ValueError("Neznámá akce.")
             write_json_atomic(self.attendance_path, att)
 
-    def real_name(self, account_id: str) -> str | None:
-        with self.cond:
-            return next((s["name"] for s in self.attendance["students"] if s["account"] == account_id), None)
-
-    def link_name(self, account_id: str, name) -> str:
-        """Žák se sám spojí se jménem v docházce. Seznam jmen nikdy nevidí, musí ho napsat."""
-        key, now = f"link:{account_id}", time.time()
-        with self.cond:
-            fails, until = self.backoff.get(key, (0, 0.0))
-            if now < until:
-                raise TooSoon(f"Moc pokusů. Zkus to za {int(until - now) + 1} s.")
-            students = self.attendance["students"]
-            if any(s["account"] == account_id for s in students):
-                raise ValueError("Už jsi propojený. Kdyby jméno nesedělo, řekni učiteli.")
-            want = name_key(name) if isinstance(name, str) else ""
-            match = [s for s in students if s["account"] is None and want and name_key(s["name"]) == want]
-            if len(match) != 1:
-                self.backoff[key] = (fails + 1, now + min(BACKOFF_MAX, 2 ** fails))
-                raise ValueError("Takové jméno v seznamu nevidím, řekni učiteli.")
-            self.backoff.pop(key, None)
-            match[0]["account"] = account_id
-            write_json_atomic(self.attendance_path, self.attendance)
-            return match[0]["name"]
-
     def board(self) -> list[dict]:
         """Žebříček: odznaky z poslední hry každého kvízu + ruční odznaky, body = součet vah."""
         with self.cond:
@@ -646,12 +621,6 @@ def clean_name(name) -> str:
     return name
 
 
-def name_key(name: str) -> str:
-    """Jméno pro porovnání: bez diakritiky, velikosti písmen a pořadí slov."""
-    s = unicodedata.normalize("NFKD", name.casefold())
-    return " ".join(sorted("".join(c for c in s if not unicodedata.combining(c)).split()))
-
-
 def valid_date(value) -> str:
     try:
         return date.fromisoformat(value).isoformat()
@@ -842,7 +811,7 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
             path = self.path.split("?", 1)[0]
             if path == "/api/account/me":
                 student = self.student()
-                return self.send_json(HTTPStatus.OK, {"nick": student["nick"], "real": store.real_name(student["id"])}
+                return self.send_json(HTTPStatus.OK, {"nick": student["nick"]}
                                       if student else {"nick": None})
             if path == "/api/admin/me":
                 return self.send_json(HTTPStatus.OK, {"admin": self.is_admin(), "configured": store.admin_record() is not None})
@@ -987,11 +956,6 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
                     student = store.student_from_token(token)
                     return self.send_json(HTTPStatus.OK, {"nick": student["nick"]},
                                           cookie=self.cookie_header(token, STUDENT_TTL, STUDENT_COOKIE))
-                if path == "/api/account/link":
-                    student = self.student()
-                    if student is None:
-                        return self.error(HTTPStatus.UNAUTHORIZED, "Nejdřív se přihlas ke svému účtu.")
-                    return self.send_json(HTTPStatus.OK, {"real": store.link_name(student["id"], data.get("name"))})
                 if path == "/api/admin/account":
                     action = data.get("action")
                     if not isinstance(action, str):
