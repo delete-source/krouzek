@@ -168,7 +168,7 @@ class Store:
         out = []
         for t in self.content["topics"]:
             is_open = t["id"] in unlocked
-            item = {"id": t["id"], "title": t["title"], "summary": t.get("summary", ""), "unlocked": is_open}
+            item = {"id": t["id"], "title": t["title"], "summary": t.get("summary", ""), "unlocked": is_open, "quiz": "quizzes" in t}
             if is_open or admin:
                 item["atoms"] = t.get("atoms", [])
                 item["combos"] = t.get("combos", [])
@@ -574,7 +574,7 @@ class Store:
                 return {"phase": "locked"}
             game = self.games.get(qid)
             if game is None:
-                return {"phase": "closed", "title": quiz["title"]}
+                return {"phase": "closed", "title": quiz["title"], "summary": quiz.get("summary", "")}
             return game.view(account_id, admin)
 
 
