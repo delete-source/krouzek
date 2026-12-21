@@ -333,6 +333,44 @@ span.check:hover {
 #sq .w {
   text-decoration-color: var(--warn);
 }
+.sq-tip {
+  position: absolute;
+  z-index: 3;
+  max-width: 320px;
+  padding: 7px 10px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  pointer-events: none;
+}
+.sq-tip.up {
+  transform: translateY(-100%);
+}
+.sq-tip p {
+  position: relative;
+  margin: 0;
+  padding-left: 14px;
+}
+.sq-tip p + p {
+  margin-top: 4px;
+}
+.sq-tip p::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--err);
+}
+.sq-tip p.w::before {
+  background: var(--warn);
+}
 .lint {
   padding: 7px 20px;
   border-top: 1px solid var(--line);
