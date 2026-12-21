@@ -20,7 +20,7 @@
 </script>
 
 <div class="console" id="out" aria-live="polite" bind:this={el}>
-  {#each play.out as item, i (item.id ?? i)}
+  {#each play.out as item}
     {#if item.t === "text"}
       <span class={item.cls}>{item.text}</span>
     {:else if item.t === "input"}
