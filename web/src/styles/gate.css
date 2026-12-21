@@ -1,0 +1,120 @@
+/* ---------- gate ---------- */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.9s var(--ease),
+    filter 0.7s var(--ease);
+}
+.gate[hidden] {
+  display: none;
+}
+.gate.opening {
+  opacity: 0;
+  transform: translateY(-3%) scale(1.02);
+  filter: blur(6px);
+  pointer-events: none;
+}
+.gate-box {
+  width: min(360px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  text-align: center;
+}
+.lock {
+  width: 64px;
+  height: 64px;
+  color: var(--ink);
+}
+.lock .shackle {
+  transition: transform 0.5s var(--ease);
+  transform-origin: 44px 30px;
+}
+.gate.unlocked .lock .shackle {
+  transform: translateY(-7px) rotate(-14deg);
+}
+.gate h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.gate p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.gate form {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.gate {
+  align-items: start;
+}
+.gate-box {
+  margin-top: clamp(16px, 14vh, 160px);
+} /* nahoře, ať formulář při přepnutí neposkočí */
+.gate-acct {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.gate-acct .seg {
+  margin: 0;
+  justify-self: center;
+}
+.gate-acct .hint {
+  margin: 0;
+  font-size: 14px;
+}
+.field {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 16px var(--font);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.field::placeholder {
+  color: var(--muted);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field.bad {
+  border-color: var(--warn);
+  animation: shake 0.32s var(--ease);
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+.msg {
+  min-height: 1.4em;
+  font-size: 14px;
+  color: var(--warn);
+  margin: 0;
+}

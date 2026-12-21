@@ -4,7 +4,7 @@
 Jen standardní knihovna. Běží za nginx na 127.0.0.1, nginx posílá /api/ sem.
 
   python3 app.py                 # produkce (data v $STATE_DIRECTORY nebo /var/lib/krouzek)
-  python3 app.py --dev           # lokálně: servíruje i ../web a data dává do ./.data
+  python3 app.py --dev           # lokálně: servíruje i ../web/dist (npm run build) a data dává do ./.data
   python3 app.py set-password    # nastaví heslo učitele (zeptá se v terminálu)
   python3 app.py set-class-code  # nastaví kód třídy pro zakládání účtů žáků
 """
@@ -15,6 +15,7 @@ import getpass
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import re
 import secrets
@@ -865,7 +866,9 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
             if web_dir.resolve() not in target.parents or not target.is_file():
                 return self.error(HTTPStatus.NOT_FOUND, "Nenalezeno.")
             body = target.read_bytes()
-            ctype = "text/html; charset=utf-8" if target.suffix == ".html" else "application/octet-stream"
+            ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+            if ctype.startswith("text/"):
+                ctype += "; charset=utf-8"
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
@@ -1061,7 +1064,7 @@ def main(argv=None) -> int:
     p.add_argument("command", nargs="?", choices=["serve", "set-password", "set-class-code"], default="serve")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=40140)
-    p.add_argument("--dev", action="store_true", help="lokální vývoj: servíruje ../web, data v ./.data")
+    p.add_argument("--dev", action="store_true", help="lokální vývoj: servíruje ../web/dist, data v ./.data")
     p.add_argument("--data-dir", type=Path)
     p.add_argument("--content", type=Path, default=HERE / "content.json")
     p.add_argument("--origin", action="append", default=[], help="povolený Origin pro POST (lze opakovat)")
@@ -1094,7 +1097,7 @@ def main(argv=None) -> int:
     origins = set(args.origin) or {"https://krouzek.deletesource.cz"}
     if args.dev:
         origins |= {f"http://localhost:{args.port}", f"http://127.0.0.1:{args.port}"}
-    web_dir = (HERE.parent / "web") if args.dev else None
+    web_dir = (HERE.parent / "web" / "dist") if args.dev else None
     server = build_server(args.host, args.port, store, origins, args.dev, web_dir)
     print(f"krouzek: http://{args.host}:{args.port} (data {data_dir})", flush=True)
     try:

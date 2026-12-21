@@ -27,26 +27,36 @@ Běží na [krouzek.deletesource.cz](https://krouzek.deletesource.cz).
 ## Technologie
 
 - Server: Python 3.10+, pouze standardní knihovna (`http.server`, JSON soubory, PBKDF2, HMAC tokeny).
-- Klient: jeden soubor `web/index.html`, čisté HTML, CSS a JavaScript bez buildu.
+- Klient: [Svelte 5](https://svelte.dev) a [Vite](https://vite.dev), build do `web/dist/`. Lint přes Prettier a svelte-check.
 - Provoz: nginx jako reverse proxy, systemd.
 
 ## Spuštění lokálně
+
+Potřebuješ Python 3.10+ a Node.js 20.19+.
 
 ```bash
 python3 server/app.py --dev --port 8765
 ```
 
-Web běží na http://localhost:8765. Data se ukládají do `server/.data/`. Heslo učitele a kód třídy nastavíš takto:
+```bash
+cd web && npm install && npm run dev
+```
+
+Vývojový web běží na http://localhost:5173 a změny se projeví hned, `/api` jde na server na portu 8765. Po `npm run build` servíruje hotový web i sám server na http://localhost:8765. Data se ukládají do `server/.data/`. Heslo učitele a kód třídy nastavíš takto:
 
 ```bash
 python3 server/app.py --dev set-password
 python3 server/app.py --dev set-class-code
 ```
 
-## Testy
+## Testy a lint
 
 ```bash
 cd server && python3 -m unittest test_app
+```
+
+```bash
+cd web && npm run lint
 ```
 
 Testy ověřují API, účty, kvízy, docházku a to, že každé vzorové řešení projde kontrolou svého úkolu.
@@ -56,7 +66,7 @@ Testy ověřují API, účty, kvízy, docházku a to, že každé vzorové řeš
 | Soubor | Cíl |
 |---|---|
 | `server/app.py`, `server/content.json` | `/opt/krouzek/` |
-| `web/index.html` | `/var/www/krouzek/` |
+| obsah `web/dist/` po `npm run build` | `/var/www/krouzek/` |
 | `server/krouzek.service`, `server/krouzek-backup.service`, `server/krouzek-backup.timer` | `/etc/systemd/system/` |
 | `server/nginx-krouzek.conf` | `/etc/nginx/sites-available/krouzek` |
 
@@ -81,6 +91,6 @@ Obnova: zastavit službu, rozbalit archiv do `/var/lib` a službu znovu spustit.
 
 ```
 server/    API, obsah kurzu (content.json), testy, konfigurace systemd a nginx
-web/       klient (index.html)
+web/       klient ve Svelte (src/components, src/lib, src/styles)
 programy/  ukázkové programy k lekcím
 ```

@@ -1,0 +1,256 @@
+/* ---------- docházka (jen učitel) ---------- */
+.att-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+.att-bar .spacer {
+  flex: 1;
+}
+.att-wrap {
+  overflow-x: auto;
+  margin: 0 0 56px;
+  border-top: 1px solid var(--line);
+}
+.att {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+}
+.att th,
+.att td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 3px;
+  text-align: center;
+  white-space: nowrap;
+}
+.att thead th {
+  padding: 12px 3px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  vertical-align: bottom;
+}
+.att thead th b {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.att .today {
+  background: var(--accent-soft);
+}
+.att thead .today b {
+  color: var(--accent);
+}
+.att .who {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper);
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  min-width: 200px;
+}
+.att thead .who,
+.att thead .acc {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+}
+.att .acc {
+  padding-right: 12px;
+  text-align: left;
+}
+.att .acc select {
+  height: 36px;
+  width: 140px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+.att .sum {
+  padding-left: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.att-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.att-name span {
+  display: grid;
+  gap: 1px;
+  font-weight: 500;
+}
+.att-name small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.att-name .icon-btn {
+  margin-left: auto;
+  height: 32px;
+  width: 32px;
+  color: var(--muted);
+}
+.att-c {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.att-c:hover {
+  border-color: var(--line-strong);
+}
+.att-c:focus-visible,
+.att-x:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.att-c svg {
+  width: 16px;
+  height: 16px;
+}
+.att-c[data-state="p"] {
+  border-color: transparent;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}
+.att-c[data-state="o"] {
+  border-color: transparent;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 17%, transparent);
+}
+.att-c[data-state="n"] {
+  border-color: transparent;
+  color: var(--err);
+  background: color-mix(in srgb, var(--err) 13%, transparent);
+}
+.att-c.sug {
+  border: 1px dashed var(--ok);
+  color: var(--ok);
+}
+.att-x {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 4px auto 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+}
+.att-x svg {
+  width: 12px;
+  height: 12px;
+}
+.att-x:hover {
+  color: var(--err);
+  background: var(--surface);
+}
+.att thead th:hover .att-x,
+.att-x:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .att-x {
+    opacity: 1;
+  }
+}
+@media (max-width: 720px) {
+  .att .who {
+    min-width: 132px;
+    max-width: 132px;
+    white-space: normal;
+  }
+  .att .acc select {
+    width: 104px;
+  }
+}
+#att-dlg {
+  width: min(420px, calc(100vw - 32px));
+}
+#att-dlg label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#att-dlg .field {
+  height: 40px;
+  font-size: 15px;
+}
+#att-dlg .row .spacer {
+  flex: 1;
+}
+#att-dlg .mail {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+#att-dlg .mail a {
+  color: var(--accent);
+}
+@media print {
+  .top,
+  .side,
+  .toc,
+  .att-bar,
+  .att-legend,
+  .lede,
+  .note,
+  .att-x,
+  .att-name .icon-btn,
+  .toast {
+    display: none !important;
+  }
+  .shell,
+  .page {
+    display: block;
+    padding: 0;
+  }
+  .att-wrap {
+    overflow: visible;
+  }
+  .att .who {
+    position: static;
+  }
+  .att .acc select {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  .att-c {
+    width: 28px;
+    height: 28px;
+  }
+}
+.att-legend svg {
+  width: 16px;
+  height: 16px;
+}
+.att-legend [data-state="p"] svg {
+  color: var(--ok);
+}
+.att-legend [data-state="o"] svg {
+  color: var(--warn);
+}
+.att-legend [data-state="n"] svg {
+  color: var(--err);
+}

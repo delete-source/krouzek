@@ -1,0 +1,295 @@
+/*
+  VOICE   clean documentation, calm and precise (Stripe / Vercel / Linear bar)
+  IDEA    one concept per block; combinations link back to the concepts they join
+  PICTURE the working page itself: sidebar map, reading column, code you can run
+  COLOUR  ink on paper, one blue accent; dark mode is the same at night
+  LAYOUT  sidebar | column ≤ 70ch | on-this-page; drawer playground; gate on first visit
+*/
+:root {
+  --paper: #ffffff;
+  --surface: #fafafa;
+  --raised: #ffffff;
+  --ink: #0b0b0c;
+  --muted: #5f6066;
+  --faint: #707177;
+  --line: #ebebed;
+  --line-strong: #dcdce0;
+  --accent: #2563eb;
+  --accent-soft: #2563eb14;
+  --on-accent: #ffffff;
+  --ok: #15803d;
+  --warn: #b45309;
+  --err: #c0262d;
+  --gold: #9a7400;
+  --silver: #6b7480;
+  --bronze: #9a4528;
+  --kw: #a626a4;
+  --str: #3f8a3c;
+  --num: #986801;
+  --com: #6e7079;
+  --fn: #2f63d6;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.16);
+  --sel: #2563eb2e;
+  --font: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --side: 264px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0b0b0c;
+    --surface: #121214;
+    --raised: #161618;
+    --ink: #ededee;
+    --muted: #9a9aa1;
+    --faint: #84858c;
+    --line: #232327;
+    --line-strong: #2e2e33;
+    --accent: #7aa2ff;
+    --accent-soft: #7aa2ff1f;
+    --on-accent: #0b0b0c;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #ff8a80;
+    --gold: #f5d04a;
+    --silver: #c2cad4;
+    --bronze: #d9875a;
+    --kw: #c792ea;
+    --str: #a5d68a;
+    --num: #f0b072;
+    --com: #80838d;
+    --fn: #82aaff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --sel: #7aa2ff40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0b0b0c;
+  --surface: #121214;
+  --raised: #161618;
+  --ink: #ededee;
+  --muted: #9a9aa1;
+  --faint: #84858c;
+  --line: #232327;
+  --line-strong: #2e2e33;
+  --accent: #7aa2ff;
+  --accent-soft: #7aa2ff1f;
+  --on-accent: #0b0b0c;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --err: #ff8a80;
+  --gold: #f5d04a;
+  --silver: #c2cad4;
+  --bronze: #d9875a;
+  --kw: #c792ea;
+  --str: #a5d68a;
+  --num: #f0b072;
+  --com: #80838d;
+  --fn: #82aaff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --sel: #7aa2ff40;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 80px;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 17px/1.7 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--sel);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+svg {
+  flex: none;
+}
+code,
+pre,
+textarea,
+kbd {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-feature-settings:
+    "liga" 0,
+    "calt" 0;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn:hover {
+  background: var(--surface);
+  border-color: var(--faint);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn-primary:hover {
+  background: var(--ink);
+  opacity: 0.88;
+}
+.btn-lg {
+  height: 44px;
+  font-size: 15px;
+}
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+kbd {
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 4px;
+  line-height: 16px;
+}
+
+/* ---------- dialog, toast ---------- */
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  width: min(380px, calc(100vw - 32px));
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.32);
+  backdrop-filter: blur(2px);
+}
+dialog[open] {
+  animation: pop 0.3s var(--ease);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+dialog h2 {
+  font-size: 18px;
+  margin: 0 0 4px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+dialog p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+dialog form {
+  display: grid;
+  gap: 10px;
+}
+dialog .acct-msg {
+  margin: 6px 0 0;
+  color: var(--warn);
+}
+dialog .acct-msg:empty {
+  display: none;
+}
+dialog .row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.45s var(--ease);
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+.toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast svg {
+  width: 16px;
+  height: 16px;
+}
