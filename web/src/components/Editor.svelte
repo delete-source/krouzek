@@ -72,6 +72,7 @@
 
   // Po úpravě přes setRangeText převzít hodnotu textarey.
   function changed() {
+    tip = null;
     setCode(code.value);
     suggest();
   }
@@ -221,16 +222,21 @@
   }
 
   // Seznam pod kurzorem; když se dolů nevejde, nad ním.
-  async function place(col, row) {
-    const cs = getComputedStyle(code),
-      lh = parseFloat(cs.lineHeight);
+  // Rozměry textu v editoru: výška řádku, šířka znaku (písmo je neproporcionální) a vnitřní okraje.
+  function metrics() {
+    const cs = getComputedStyle(code);
     if (!charW) {
       const ctx = document.createElement("canvas").getContext("2d");
       ctx.font = cs.font;
       charW = ctx.measureText("m").width;
     }
-    const x = parseFloat(cs.paddingLeft) + col * charW - code.scrollLeft;
-    const y = parseFloat(cs.paddingTop) + row * lh - code.scrollTop + 4;
+    return { lh: parseFloat(cs.lineHeight), top: parseFloat(cs.paddingTop), left: parseFloat(cs.paddingLeft) };
+  }
+
+  async function place(col, row) {
+    const { lh, top, left } = metrics();
+    const x = left + col * charW - code.scrollLeft;
+    const y = top + row * lh - code.scrollTop + 4;
     await tick();
     if (!acEl) return;
     acPos = {
@@ -272,6 +278,7 @@
 
   // ---------- klávesy ----------
   function onkeydown(e) {
+    tip = null;
     if (acKey(e) || autoPair(e)) return;
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
@@ -313,6 +320,29 @@
     }
   }
 
+  // ---------- bublina nad vlnkou ----------
+  // Vlnky leží pod textareou, proto se řádek a sloupec pod myší dopočítají z její pozice.
+  let tip = $state(null);
+  function hover(e) {
+    if (acItems.length) return (tip = null);
+    const { lh, top, left } = metrics(),
+      r = code.getBoundingClientRect();
+    const row = Math.floor((e.clientY - r.top + code.scrollTop - top) / lh);
+    const col = (e.clientX - r.left + code.scrollLeft - left) / charW;
+    const text = play.code.split("\n")[row] ?? "";
+    const here = found.filter((f) => f.line === row + 1);
+    // jen nad podtrženým textem, ne nad odsazením nebo prázdným místem za koncem řádku
+    if (!here.length || col < text.match(/^ */)[0].length || col > text.trimEnd().length) return (tip = null);
+    const below = top + (row + 1) * lh - code.scrollTop + 6;
+    tip = {
+      items: here,
+      left: Math.max(4, Math.min(e.clientX - r.left, code.clientWidth - 330)),
+      // u spodního okraje editoru se bublina otočí nad řádek
+      top: below + 60 > code.clientHeight ? below - lh - 12 : below,
+      up: below + 60 > code.clientHeight,
+    };
+  }
+
   const first = $derived(found[0]);
 </script>
 
@@ -339,7 +369,10 @@
       {onkeydown}
       onblur={acClose}
       onclick={acClose}
+      onmousemove={hover}
+      onmouseleave={() => (tip = null)}
       onscroll={() => {
+        tip = null;
         syncScroll();
         if (acItems.length) suggest();
       }}></textarea>
@@ -369,6 +402,11 @@
       {/each}
       <li class="ac-help" role="presentation">Tab vloží · Esc zavře</li>
     </ul>
+    {#if tip}
+      <div class="sq-tip" class:up={tip.up} role="tooltip" style:left="{tip.left}px" style:top="{tip.top}px">
+        {#each tip.items as f, i (i)}<p class={f.kind}>{f.text}</p>{/each}
+      </div>
+    {/if}
   </div>
 </div>
 <div class="lint {first?.kind ?? ''}" aria-live="polite" hidden={!first}>
