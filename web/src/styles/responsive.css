@@ -1,0 +1,89 @@
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .page {
+    grid-template-columns: minmax(0, 720px);
+    padding-left: 48px;
+  }
+  .toc {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+  .side {
+    position: fixed;
+    z-index: 32;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: auto;
+    width: min(300px, 86vw);
+    background: var(--paper);
+    padding-top: max(20px, env(safe-area-inset-top));
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform 0.4s var(--ease),
+      visibility 0s 0.4s;
+    box-shadow: var(--shadow);
+  }
+  .side.on {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.4s var(--ease);
+  }
+  .page {
+    padding: 32px max(16px, env(safe-area-inset-right)) 80px max(16px, env(safe-area-inset-left));
+  }
+}
+@media (max-width: 720px) {
+  .play {
+    top: auto;
+    left: 0;
+    width: 100vw;
+    height: 88dvh;
+    border-radius: 14px 14px 0 0;
+    transform: translateY(102%);
+  }
+  .top .label {
+    display: none;
+  }
+  .top kbd,
+  .play kbd,
+  .top .teacher-pill {
+    display: none;
+  }
+  .play .label {
+    display: none;
+  }
+  .play-head {
+    padding-left: 16px;
+  }
+  .play-title {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .brand {
+    white-space: nowrap;
+  }
+  .top {
+    gap: 6px;
+  }
+  .doc h2 {
+    margin-top: 48px;
+  }
+  .pager {
+    grid-template-columns: 1fr;
+  }
+  .pager .next {
+    grid-column: 1;
+  }
+  .lede {
+    font-size: 17px;
+  }
+}

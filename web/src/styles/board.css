@@ -1,0 +1,238 @@
+/* ---------- účet a žebříček ---------- */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin: 0 0 14px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  justify-self: start;
+}
+form .seg {
+  margin: 0;
+}
+.seg button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: 500 14px var(--font);
+  cursor: pointer;
+}
+.seg button[aria-selected="true"],
+.seg button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+.badge {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.badge.gold {
+  color: var(--gold);
+}
+.badge.silver {
+  color: var(--silver);
+}
+.badge.bronze {
+  color: var(--bronze);
+}
+.badge.done {
+  color: var(--muted);
+}
+.badge.aktivita {
+  color: var(--accent);
+}
+.pod-name .badge {
+  width: 24px;
+  height: 24px;
+  vertical-align: -5px;
+  margin-right: 6px;
+}
+.legend {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ranks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.ranks > li {
+  border-bottom: 1px solid var(--line);
+}
+.rank-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 72px 16px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: 500 17px var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.rank-row:hover {
+  background: var(--surface);
+}
+.rank-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.rank-row .rk {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rk.p1 {
+  color: var(--gold);
+  font-weight: 600;
+}
+.rk.p2 {
+  color: var(--silver);
+  font-weight: 600;
+}
+.rk.p3 {
+  color: var(--bronze);
+  font-weight: 600;
+}
+.shelf svg:not(.badge) {
+  width: 16px;
+  height: 16px;
+  color: var(--ok);
+}
+.rank-row .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rank-row .you {
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.rank-row .pts {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rank-row .pts small {
+  margin-left: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.rank-row > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--faint);
+  transition: transform 0.25s var(--ease);
+}
+.rank-row[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+.ranks > li.me .rank-row {
+  background: var(--accent-soft);
+}
+.shelf {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.shelf span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rank-more {
+  display: grid;
+  gap: 14px;
+  padding: 4px 8px 20px 64px;
+}
+.rank-more[hidden] {
+  display: none;
+}
+.badge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.badge-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.badge-list time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.badge-list .linkbtn {
+  font-size: 13px;
+}
+.rank-more .none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tools .field {
+  flex: 1 1 220px;
+  height: 36px;
+  font-size: 15px;
+}
+.tools .btn-danger {
+  color: var(--err);
+}
+@media (max-width: 720px) {
+  .rank-row {
+    grid-template-columns: 28px minmax(0, 1fr) 56px 16px;
+    gap: 10px;
+  }
+  .rank-row .shelf {
+    display: none;
+  }
+  .rank-more {
+    padding-left: 8px;
+  }
+}

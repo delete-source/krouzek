@@ -1,0 +1,468 @@
+/* ---------- playground ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.scrim.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.play {
+  position: fixed;
+  z-index: 31;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(720px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transform: translateX(102%);
+  transition: transform 0.45s var(--ease);
+  visibility: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.play.on {
+  transform: none;
+  visibility: visible;
+}
+.play-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.play-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.btn-run {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.btn-run:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  opacity: 0.9;
+}
+.btn-run kbd {
+  color: inherit;
+  border-color: color-mix(in srgb, var(--on-accent) 40%, transparent);
+  opacity: 0.85;
+}
+.pane-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.pane-bar span {
+  margin-right: auto;
+}
+.task-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+  font-size: 15px;
+}
+.task-bar[hidden] {
+  display: none;
+}
+.task-bar span {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-bar .done-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+  font-weight: 500;
+  font-size: 14px;
+}
+.task-bar .done-mark svg {
+  width: 15px;
+  height: 15px;
+}
+.task-bar .done-mark[hidden] {
+  display: none;
+}
+.task-bar .save-err {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--warn);
+  white-space: nowrap;
+}
+.task-bar .save-err[hidden] {
+  display: none;
+}
+.task-info {
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.task-info[hidden] {
+  display: none;
+}
+.task-info > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding-bottom: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.task-info > summary::-webkit-details-marker {
+  display: none;
+}
+.task-info > summary::after {
+  content: "Celé zadání";
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 13.5px;
+}
+.task-info[open] > summary::after {
+  content: "Skrýt";
+}
+.task-info > summary span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-info[open] > summary span {
+  visibility: hidden;
+}
+.task-info > p {
+  margin: -30px 0 10px;
+  max-width: 70ch;
+  color: var(--ink);
+}
+.task-hint {
+  margin: 0 0 10px;
+}
+.task-hint summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 14px;
+  cursor: pointer;
+}
+.task-hint p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.console .pass {
+  color: var(--ok);
+  font-family: var(--font);
+}
+.console .result {
+  display: block;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font: 500 15.5px/1.5 var(--font);
+  white-space: normal;
+}
+.console .result.ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ink);
+}
+.console .result .next-task {
+  display: flex;
+  width: fit-content;
+  margin-top: 10px;
+}
+.console .result .next-task svg {
+  width: 14px;
+  height: 14px;
+}
+.console .result.no {
+  background: color-mix(in srgb, var(--err) 12%, transparent);
+  color: var(--ink);
+}
+span.check {
+  cursor: default;
+}
+span.check:hover {
+  border-color: var(--line-strong);
+}
+.ex.done span.check:hover {
+  border-color: var(--ok);
+}
+.pane-bar .btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+.editor {
+  flex: 1 1 58%;
+  min-height: 160px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--paper);
+}
+.gutter {
+  padding: 16px 10px 16px 20px;
+  font: 15px/1.65 var(--mono);
+  color: var(--faint);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.edit-wrap {
+  position: relative;
+  overflow: hidden;
+}
+.edit-wrap pre,
+#code {
+  margin: 0;
+  padding: 16px 20px 16px 6px;
+  font: 15px/1.65 var(--mono);
+  tab-size: 4;
+  white-space: pre;
+  border: 0;
+}
+.edit-wrap pre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ink);
+}
+#code {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent);
+  overflow: auto;
+}
+.ac {
+  position: absolute;
+  z-index: 3;
+  min-width: 200px;
+  max-width: 320px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font: 14px/1.4 var(--mono);
+}
+.ac[hidden] {
+  display: none;
+}
+.ac li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.ac li span {
+  margin-left: auto;
+  font: 12px var(--font);
+  color: var(--muted);
+}
+.ac li[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ac-help {
+  padding: 4px 8px 2px;
+  font: 12px var(--font);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+}
+#code::selection {
+  background: var(--sel);
+  color: transparent;
+}
+#sq {
+  color: transparent;
+}
+#sq .e,
+#sq .w {
+  text-decoration: underline wavy var(--err);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 4px;
+}
+#sq .w {
+  text-decoration-color: var(--warn);
+}
+.lint {
+  padding: 7px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--surface);
+}
+.lint[hidden] {
+  display: none;
+}
+.lint b {
+  font-weight: 600;
+  color: var(--err);
+}
+.lint.w b {
+  color: var(--warn);
+}
+.lint span {
+  color: var(--muted);
+}
+.console-wrap {
+  flex: 1 1 42%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.console {
+  flex: 1;
+  overflow: auto;
+  padding: 14px 20px;
+  background: var(--surface);
+  font: 14.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.console .hint {
+  color: var(--muted);
+  font-family: var(--font);
+}
+.console .err {
+  color: var(--err);
+}
+.console .done {
+  color: var(--ok);
+  font-family: var(--font);
+  font-size: 13.5px;
+}
+.console .in {
+  color: var(--accent);
+}
+.pyerr {
+  display: block;
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--err) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--err) 28%, transparent);
+  white-space: pre-wrap;
+  font: 14px/1.6 var(--mono);
+  color: var(--muted);
+}
+.pyerr .src {
+  display: block;
+  margin: 2px 0 6px;
+  padding-left: 16px;
+  color: var(--ink);
+}
+.pyerr .src i {
+  font-style: normal;
+  color: var(--faint);
+  margin-right: 10px;
+}
+.pyerr .msg {
+  display: block;
+  color: var(--ink);
+}
+.pyerr .msg b {
+  color: var(--err);
+  font-weight: 600;
+}
+.console .tip b {
+  font-weight: 600;
+}
+.got {
+  display: block;
+  margin-top: 10px;
+  font: 14px/1.5 var(--font);
+  color: var(--muted);
+}
+.got pre {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 14px/1.55 var(--mono);
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+.console .tip {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 15px/1.5 var(--font);
+  white-space: normal;
+}
+.console input {
+  font: inherit;
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  border-bottom: 1.5px solid var(--accent);
+  outline: none;
+  width: 50%;
+  caret-color: var(--accent);
+}
+#turtle {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  overflow: auto;
+  max-height: 45%;
+}
+#turtle canvas {
+  display: block;
+}
