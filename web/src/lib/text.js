@@ -13,11 +13,6 @@ export const store = {
       localStorage.setItem(k, v);
     } catch {}
   },
-  del(k) {
-    try {
-      localStorage.removeItem(k);
-    } catch {}
-  },
 };
 
 export const esc = (s) =>
@@ -66,7 +61,9 @@ export const fmtDate = (at) => {
   const m = String(at || "").match(/^\d{4}-(\d\d)-(\d\d)/);
   return m ? `${+m[2]}. ${+m[1]}.` : "";
 };
-export const age = (born, today) => (born ? Math.floor((Date.parse(today) - Date.parse(born)) / 31557600000) : null);
+// Obě data v ISO, takže měsíc a den jdou porovnat jako text.
+export const age = (born, today) =>
+  born ? today.slice(0, 4) - born.slice(0, 4) - (today.slice(5) < born.slice(5) ? 1 : 0) : null;
 
 // „17. 12. 2026“ nebo „17.12.2026“ → ISO; neplatné datum → null. Pole type=date by v anglickém prohlížeči chtělo mm/dd/yyyy.
 export function czDate(v) {

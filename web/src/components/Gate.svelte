@@ -3,7 +3,7 @@
   import { tick, untrack } from "svelte";
   import { api } from "../lib/api.js";
   import { toast } from "../lib/toast.svelte.js";
-  import { app, load, loadProgress } from "../lib/state.svelte.js";
+  import { app, loadError, loadSafely } from "../lib/state.svelte.js";
 
   let { onteacher } = $props();
 
@@ -61,9 +61,8 @@
         secret,
         code: reg ? code.trim() : undefined,
       });
-      app.student = r.nick;
-      await loadProgress();
-      await load();
+      await loadSafely();
+      msg = loadError.on ? "Obsah se nenačetl. Zkusím to znovu za pár sekund." : "";
       if (reg) toast(`Účet ${r.nick} je založený`);
     } catch (err) {
       bad = false;

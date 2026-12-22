@@ -1,15 +1,16 @@
-// POST s JSON tělem. Chybu ze serveru vrací jako Error s českou hláškou.
-export async function api(path, body) {
+// POST s JSON tělem. Chybu ze serveru vrací jako Error s českou hláškou a HTTP kódem ve status.
+export async function api(path, body, init) {
   const r = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body || {}),
+    ...init,
   });
   let payload = {};
   try {
     payload = await r.json();
   } catch {}
-  if (!r.ok) throw new Error(payload.error || "Něco se pokazilo.");
+  if (!r.ok) throw Object.assign(new Error(payload.error || "Něco se pokazilo."), { status: r.status });
   return payload;
 }
 

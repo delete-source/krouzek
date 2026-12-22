@@ -1,6 +1,7 @@
 // Sdílený stav aplikace: obsah ze serveru, přihlášení, splněné úkoly a aktuální stránka.
 import { SvelteSet } from "svelte/reactivity";
-import { api } from "./api.js";
+import { api, getJson } from "./api.js";
+import { createSaveQueue } from "./saves.js";
 import { store } from "./text.js";
 import { toast } from "./toast.svelte.js";
 
@@ -17,6 +18,7 @@ export const app = $state({
   sideOpen: false,
   notesOpen: false,
   taskCode: {}, // kód úkolů přihlášeného žáka (ze serveru)
+  saveErr: "", // proč není uložený kód některého úkolu
 });
 
 export const done = new SvelteSet(); // id splněných úkolů
@@ -36,6 +38,7 @@ export function atomOf(id) {
 const liveBefore = new Map();
 
 export async function load() {
+  const nick = (await getJson("/api/account/me")).nick || null; // při výpadku chyba, ne odhlášení
   const r = await fetch("/api/topics", { cache: "no-store" });
   if (r.status === 401) {
     app.student = null;
@@ -43,9 +46,17 @@ export async function load() {
     return;
   }
   if (!r.ok) throw new Error(r.status);
+  const next = await r.json();
+  if (owner !== undefined && owner !== nick) {
+    // na stránce je kód a postup někoho jiného: začít načisto a nic z toho neposlat pod novým účtem
+    saves.clear();
+    location.reload();
+    return;
+  }
+  // Bez načteného postupu se úkoly nesmí ukázat: prázdná šablona by přepsala uložený kód.
+  if (owner === undefined || app.student !== nick) await loadProgress(nick);
   app.gate = false;
   listen();
-  const next = await r.json();
   const before = app.data ? new Map(app.data.topics.map((t) => [t.id, t.unlocked])) : null;
   app.data = next;
   if (!next.admin) app.notesOpen = false;
@@ -57,8 +68,7 @@ export async function load() {
   }
   route();
   if (before) {
-    // změna účtů nebo odznaků: obnovit přihlášení (reset PINu odhlásí) a otevřenou stránku
-    await refreshMe();
+    // změna účtů nebo odznaků: obnovit otevřenou stránku
     app.reloads++;
   }
   for (const q of next.topics.flatMap((t) => t.quizzes || [])) {
@@ -70,12 +80,15 @@ export async function load() {
 }
 
 export const loadError = $state({ on: false });
+let retryTimer = 0;
 export function loadSafely() {
-  load().then(
+  clearTimeout(retryTimer);
+  return load().then(
     () => (loadError.on = false),
     () => {
       loadError.on = true;
-      setTimeout(loadSafely, 4000);
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(loadSafely, 4000);
     },
   );
 }
@@ -99,28 +112,37 @@ function listen() {
 }
 
 // ---------- přihlášení a postup ----------
-export async function refreshMe() {
-  try {
-    const me = await (await fetch("/api/account/me", { cache: "no-store" })).json();
-    app.student = me.nick || null;
-  } catch {}
-}
+let owner; // čí postup je načtený: přezdívka, null = učitel bez účtu, undefined = zatím nikdo
+
+// Kód úkolů se ukládá sám na pozadí. Limit času, aby zaseknutý požadavek nezdržel další pokus ani odhlášení.
+export const saves = createSaveQueue(
+  (task, code, keepalive) =>
+    api("/api/progress", { nick: app.student, task, code }, { keepalive, signal: AbortSignal.timeout(10_000) }),
+  (id, err, permanent) => {
+    if (err?.status === 401 && !app.gate) loadSafely(); // odhlášený, nebo se v jiném panelu přihlásil někdo jiný
+    if (!err) app.saveErr = "";
+    else if (permanent) app.saveErr = `Úkol ${findTask(id)?.title ?? id} není uložený: ${err.message}`;
+    else app.saveErr = "Neuloženo, zkouším znovu";
+  },
+);
 
 // Postup žáka je na serveru u účtu; učitel bez účtu si ho drží v prohlížeči.
-export async function loadProgress() {
-  done.clear();
-  app.taskCode = {};
-  if (!app.student) {
+// Stav se mění až po úspěšném načtení, při chybě zůstává původní.
+async function loadProgress(nick) {
+  if (!nick) {
+    owner = app.student = null;
     try {
       JSON.parse(store.get("krouzek-done") || "[]").forEach((id) => done.add(id));
     } catch {}
     return;
   }
-  const r = await fetch("/api/progress", { cache: "no-store" });
-  if (!r.ok) return;
-  const p = await r.json();
+  const p = await getJson("/api/progress");
+  if (app.student === nick) return; // mezitím ho načetlo souběžné load() a žák už může psát
+  done.clear();
   p.done.forEach((id) => done.add(id));
-  app.taskCode = p.code;
+  app.taskCode = { ...p.code, ...saves.pending() };
+  owner = app.student = nick;
+  saves.retry();
   // Starý postup bez účtu: na sdíleném PC by patřil komukoli, proto pryč.
   try {
     Object.keys(localStorage)
@@ -134,7 +156,9 @@ export async function loadProgress() {
 export function setDone(id, on) {
   on ? done.add(id) : done.delete(id);
   if (!app.student) return store.set("krouzek-done", JSON.stringify([...done]));
-  api("/api/progress", { task: id, done: on }).catch(() => toast("Neuloženo. Zkontroluj připojení."));
+  api("/api/progress", { nick: app.student, task: id, done: on }).catch(() =>
+    toast("Neuloženo. Zkontroluj připojení."),
+  );
 }
 
 export async function setTopic(id, unlocked) {
