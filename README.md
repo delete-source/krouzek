@@ -1,38 +1,63 @@
 # Python kroužek
 
-Webová učebnice Pythonu pro děti od 10 do 15 let. Žáci v prohlížeči čtou výklad, píšou kód a ověřují úkoly. Učitel během lekce odemyká sekce, spouští kvízy a vede docházku.
+Dvanáctiletý programátor napíše svůj druhý program a dostane tohle:
 
-Běží na [krouzek.deletesource.cz](https://krouzek.deletesource.cz).
+```
+TypeError: cannot concatenate 'str' and 'int' objects
+```
 
-## Funkce
+V téhle učebnici k tomu dostane i vysvětlení:
 
-- **Sekce s výkladem a úkoly**: krátké pojmy s ukázkami, úkoly ve čtyřech úrovních a automatická kontrola řešení.
-- **Playground**:
-  - Python přímo v prohlížeči přes [Skulpt](https://skulpt.org), bez instalace;
-  - zvýraznění syntaxe, našeptávač a české vysvětlení chyb.
-- **Účty žáků**:
-  - přezdívka a PIN nebo heslo, nový účet jen s kódem třídy;
-  - splněné úkoly a kód se ukládají na server.
-- **Opakování**:
-  - kvíz na čas pro celou třídu;
-  - projekce na plátno a ovládání učitelem;
-  - výsledky se ukládají.
-- **Žebříček**: odznaky a body za kvízy a aktivitu.
-- **Docházka**:
-  - jen pro učitele;
-  - návrhy přítomnosti podle přihlášení žáků;
-  - osobní údaje se žákům nikdy neposílají.
-- **Režim učitele**: odemykání sekcí naživo (SSE), poznámky k lekci, správa účtů.
+> **Co to znamená:** Spojuješ text a číslo. Číslo převeď na text přes str(), nebo text na číslo přes int().
 
-## Technologie
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/playground-dark.png">
+  <img src="docs/playground-light.png" alt="Playground: podtržený řádek s chybou, výpis chyby z Pythonu a pod ním české vysvětlení">
+</picture>
 
-- Server: Python 3.10+, pouze standardní knihovna (`http.server`, JSON soubory, PBKDF2, HMAC tokeny).
-- Klient: [Svelte 5](https://svelte.dev) a [Vite](https://vite.dev), build do `web/dist/`. Lint přes Prettier a svelte-check.
-- Provoz: nginx jako reverse proxy, systemd.
+Anglická hláška zůstává, protože s ní se děti potkají i jinde. Web ji jen přeloží do řeči, které rozumí.
 
-## Spuštění lokálně
+Učebnice je pro děti od 10 do 15 let a vznikla pro skutečný kroužek. Běží na [krouzek.deletesource.cz](https://krouzek.deletesource.cz), obsah se ukáže po přihlášení.
 
-Potřebuješ Python 3.10+ a Node.js 20.19+.
+## Jak vypadá lekce
+
+1. **Rozcvička.** Učitel pustí na plátno kvíz. Děti odpovídají ze svých počítačů a za rychlou správnou odpověď mají víc bodů.
+2. **Nová látka.** Učitel odemkne sekci a ta se všem hned objeví, stránku nikdo neobnovuje.
+3. **Psaní kódu.** Každý jde svým tempem od lehkých úkolů po úroveň Expert. Python běží přímo v prohlížeči, nic se neinstaluje.
+4. **Ověření.** Web program spustí se zkušebními vstupy. Když neprojde, ukáže, co vypsal, ale správný výsledek neprozradí.
+5. **Konec.** Rozdělaný kód zůstane u účtu a doma se dá pokračovat. Učitel potvrdí docházku, kterou web navrhl podle přihlášených.
+
+Cesta vede od prvního `print` k vlastní hře: výstup, proměnné, operátory, podmínky, cykly, náhoda, seznamy, funkce, text, želva a projekt.
+
+## Proč je to postavené takhle
+
+| Rozhodnutí | Důvod |
+|---|---|
+| Server jen ze standardní knihovny Pythonu | Není co aktualizovat a kód si přečte každý, kdo umí Python. |
+| JSON soubory místo databáze | Na jednu třídu stačí a záloha je jeden archiv. |
+| [Skulpt](https://skulpt.org) místo Pythonu na serveru | Kód dětí se na serveru nikdy nespouští. Navíc umí kreslit želvou. |
+| Přezdívka a PIN místo e-mailu | O dětech se sbírá co nejméně. Skutečná jména a kontakty vidí jen učitel v docházce. |
+| Skulpt i písma z vlastního serveru | Funguje to i ve školní síti, která blokuje cizí služby. |
+| Každé vzorové řešení se testuje | Úkol, který nejde splnit, se k dětem nedostane. |
+
+Klient je ve [Svelte 5](https://svelte.dev) a sestavuje ho [Vite](https://vite.dev). Před serverem stojí nginx a o běh se stará systemd.
+
+```
+server/    API, obsah kurzu (content.json), testy, konfigurace nginx a systemd
+web/       klient (src/components, src/lib, src/styles) a jeho testy
+programy/  ukázkové programy k lekcím
+```
+
+## Spuštění
+
+Potřebuješ Python 3.10+ a Node.js 20.19+. Nejdřív nastav heslo učitele a kód třídy, se kterým si žáci zakládají účty:
+
+```bash
+python3 server/app.py --dev set-password
+python3 server/app.py --dev set-class-code
+```
+
+Pak spusť server a v druhém terminálu web:
 
 ```bash
 python3 server/app.py --dev --port 8765
@@ -42,24 +67,18 @@ python3 server/app.py --dev --port 8765
 cd web && npm install && npm run dev
 ```
 
-Vývojový web běží na http://localhost:5173 a změny se projeví hned, `/api` jde na server na portu 8765. Po `npm run build` servíruje hotový web i sám server na http://localhost:8765. Data se ukládají do `server/.data/`. Heslo učitele a kód třídy nastavíš takto:
+Web běží na http://localhost:5173 a data se ukládají do `server/.data/`. Po `npm run build` ho servíruje i sám server na http://localhost:8765.
 
-```bash
-python3 server/app.py --dev set-password
-python3 server/app.py --dev set-class-code
-```
+## Testy
 
-## Testy a lint
+| Příkaz | Co hlídá |
+|---|---|
+| `cd server && python3 -m unittest test_app` | API, účty, kvízy, docházku a vzorová řešení |
+| `cd web && npm test` | ukládání kódu, načtení postupu, varování v editoru |
+| `cd web && npm run test:e2e` | celý kvíz s učitelem a třemi žáky v opravdovém prohlížeči |
+| `cd web && npm run lint` | formátování a typy |
 
-```bash
-cd server && python3 -m unittest test_app
-```
-
-```bash
-cd web && npm run lint
-```
-
-Testy ověřují API, účty, kvízy, docházku a to, že každé vzorové řešení projde kontrolou svého úkolu.
+Prohlížeč pro třetí příkaz se jednou stáhne přes `npx playwright install --only-shell chromium`. Všechno se spouští i na GitHubu u každého pull requestu.
 
 ## Nasazení
 
@@ -79,7 +98,7 @@ sudo -u krouzek STATE_DIRECTORY=/var/lib/krouzek python3 /opt/krouzek/app.py set
 
 ## Záloha
 
-Časovač `krouzek-backup.timer` každý čtvrtek ve 21:00 zabalí `/var/lib/krouzek` do `/var/backups/krouzek/krouzek-RRRR-MM-DD.tar.gz`. Zálohy jsou čitelné jen pro root a drží se 8 týdnů.
+Časovač `krouzek-backup.timer` každý den ve 21:00 zabalí `/var/lib/krouzek` do `/var/backups/krouzek/krouzek-RRRR-MM-DD.tar.gz`. Zálohy jsou čitelné jen pro root a drží se 8 týdnů. Kopii pravidelně stahuj mimo server na šifrovaný disk, protože obsahuje osobní údaje.
 
 ```bash
 sudo systemctl enable --now krouzek-backup.timer
@@ -87,10 +106,6 @@ sudo systemctl enable --now krouzek-backup.timer
 
 Obnova: zastavit službu, rozbalit archiv do `/var/lib` a službu znovu spustit.
 
-## Struktura
+## Licence použitých částí
 
-```
-server/    API, obsah kurzu (content.json), testy, konfigurace systemd a nginx
-web/       klient ve Svelte (src/components, src/lib, src/styles)
-programy/  ukázkové programy k lekcím
-```
+Skulpt je pod licencí MIT, písma [Geist a Geist Mono](https://vercel.com/font) pod OFL 1.1. Úplné texty jsou po sestavení v `web/dist/license.md`.
