@@ -91,8 +91,8 @@
       y="12.4"
       text-anchor="middle"
       font-size="6.4"
-      font-weight="700"
-      font-family="Geist, sans-serif"
+      font-weight="600"
+      font-family="Geist Variable, sans-serif"
       fill="currentColor"
     >
       1
@@ -112,8 +112,8 @@
       y="12.4"
       text-anchor="middle"
       font-size="6.4"
-      font-weight="700"
-      font-family="Geist, sans-serif"
+      font-weight="600"
+      font-family="Geist Variable, sans-serif"
       fill="currentColor"
     >
       2
@@ -133,8 +133,8 @@
       y="12.4"
       text-anchor="middle"
       font-size="6.4"
-      font-weight="700"
-      font-family="Geist, sans-serif"
+      font-weight="600"
+      font-family="Geist Variable, sans-serif"
       fill="currentColor"
     >
       3

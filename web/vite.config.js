@@ -7,6 +7,7 @@ const API = "http://localhost:8765";
 
 export default defineConfig({
   plugins: [svelte()],
+  build: { license: { fileName: "license.md" } },
   server: {
     proxy: { "/api": { target: API, headers: { origin: API } } },
   },

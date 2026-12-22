@@ -346,6 +346,9 @@
   const first = $derived(found[0]);
 </script>
 
+<!-- Skulpt se může donačíst až po otevření editoru: load počká na něj a syntaxe se zkontroluje znovu. -->
+<svelte:window onload={lint} />
+
 <div class="editor">
   <!-- prettier-ignore -->
   <div class="gutter" bind:this={gutter} aria-hidden="true">{Array.from({ length: lineCount }, (_, i) => i + 1).join("\n")}</div>

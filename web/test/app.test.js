@@ -136,6 +136,7 @@ for (const [kdo, nick] of [
 function fakeSkulpt() {
   const run = {};
   globalThis.Sk = {
+    builtinFiles: {},
     configure: (c) => Object.assign(run, c),
     compile(src) {
       if (src.includes("(((")) throw Object.assign(new Error("bad input on line 2"), { tp$name: "SyntaxError" });
