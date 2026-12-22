@@ -210,6 +210,11 @@ class Store:
     def _account_by_id(self, account_id: str) -> tuple[str, dict] | tuple[None, None]:
         return next(((k, a) for k, a in self.accounts.items() if a["id"] == account_id), (None, None))
 
+    def _require_account(self, account_id: str) -> None:
+        """Volat se zámkem. Účet smazaný během požadavku se už nesmí nikam zapsat."""
+        if self._account_by_id(account_id)[1] is None:
+            raise ValueError("Účet už neexistuje.")
+
     def set_class_code(self, code: str) -> None:
         write_json_atomic(self.class_path, hash_password(code))
 
@@ -240,13 +245,17 @@ class Store:
             fails, until = self.backoff.get(key, (0, 0.0))
             if now < until:
                 raise TooSoon(f"Moc pokusů. Zkus to za {int(until - now) + 1} s.")
+            # Pokus se započítá už před pomalým ověřením, jinak by se souběžné pokusy zpomalení vyhnuly.
+            if len(self.backoff) > 5000:  # neomezený růst při zkoušení náhodných přezdívek
+                self.backoff = {k: v for k, v in self.backoff.items() if v[1] > now}
+            self.backoff[key] = (fails + 1, now + min(BACKOFF_MAX, 2 ** fails))
             account = self.accounts.get(key)
-        ok = account is not None and isinstance(secret, str) and check_password(secret, account["secret"])
+            record = account and account["secret"]
+        if record is None or not isinstance(secret, str) or not check_password(secret, record):
+            raise ValueError("Špatná přezdívka, PIN nebo heslo.")
         with self.cond:
-            if not ok:
-                if len(self.backoff) > 5000:  # neomezený růst při zkoušení náhodných přezdívek
-                    self.backoff = {k: v for k, v in self.backoff.items() if v[1] > now}
-                self.backoff[key] = (fails + 1, now + min(BACKOFF_MAX, 2 ** fails))
+            # Učitel mohl během ověřování účet smazat nebo změnit PIN: starý PIN už neplatí.
+            if self.accounts.get(key) is not account or account["secret"] is not record:
                 raise ValueError("Špatná přezdívka, PIN nebo heslo.")
             self.backoff.pop(key, None)
             return self.student_token(account["id"])
@@ -304,6 +313,13 @@ class Store:
                 write_json_atomic(self.attendance_path, self.attendance)
                 self._progress_path(account["id"]).unlink(missing_ok=True)
                 self.badges = [b for b in self.badges if b["account"] != account["id"]]
+                # Záznam ve výsledcích zůstává, aby se ostatním neposunula místa. Rozehraná hra se teprve zapíše.
+                saved = [p for runs in self.results.values() for run in runs for p in run["players"] if p.get("account") == account["id"]]
+                playing = [p for g in self.games.values() for p in g.players.values() if p["account"] == account["id"]]
+                for p in saved + playing:
+                    p.update(name="smazaný účet", account=None)
+                if saved:
+                    write_json_atomic(self.results_path, self.results)
             else:
                 raise ValueError("Neznámá akce.")
             write_json_atomic(self.accounts_path, self.accounts)
@@ -327,6 +343,7 @@ class Store:
         if code is not None and len(code) > CODE_MAX:
             raise ValueError(f"Kód je moc dlouhý (nejvýš {CODE_MAX} znaků).")
         with self.cond:
+            self._require_account(account_id)
             path = self._progress_path(account_id)
             data = read_json_file(path, {"done": [], "code": {}})
             if done is not None:
@@ -433,7 +450,7 @@ class Store:
                 last, title = runs[-1], self.quizzes[qid][1]["title"]
                 for place, p in enumerate(last["players"]):
                     if p.get("account"):
-                        kind = MEDALS[place] if place < len(MEDALS) else "done"
+                        kind = MEDALS[place] if place < len(MEDALS) and p["score"] > 0 else "done"
                         found.append({"account": p["account"], "kind": kind, "label": title, "at": last["finished"]})
             for b in found:
                 row = rows.get(b["account"])
@@ -464,7 +481,7 @@ class Store:
         last = runs[-1]["players"][0] if runs and runs[-1]["players"] else None
         game = self.games.get(q["id"])
         return {"id": q["id"], "title": q["title"], "summary": q.get("summary", ""),
-                "count": len(q["questions"]), "winner": last, "live": game.phase if game else None}
+                "count": len(q["questions"]), "winner": last and {k: last[k] for k in ("name", "score")}, "live": game.phase if game else None}
 
     def _quiz(self, qid: str) -> tuple[str, dict]:
         if qid not in self.quizzes:
@@ -547,6 +564,7 @@ class Store:
         topic_id, _ = self._quiz(qid)
         name = student["nick"]
         with self.cond:
+            self._require_account(student["id"])
             game = self.games.get(qid)
             if topic_id not in self.state["unlocked"] or game is None:
                 raise ValueError("Učitel zatím lobby neotevřel.")
@@ -777,6 +795,8 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
             self.send_header("X-Content-Type-Options", "nosniff")
             if cookie:
                 self.send_header("Set-Cookie", cookie)
+            if status >= 400:
+                self.send_header("Connection", "close")   # nepřečtené tělo by se jinak bralo jako další požadavek
             self.end_headers()
             self.wfile.write(body)
 
@@ -1004,12 +1024,15 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
             self.send_json(HTTPStatus.OK, store.attendance_view())
 
         def save_progress(self) -> None:
-            student = self.student()
-            if student is None:
-                return self.error(HTTPStatus.UNAUTHORIZED, "Nejdřív se přihlas ke svému účtu.")
             data = self.read_json(PROGRESS_BODY)
             if data is None:
                 return
+            student = self.student()
+            if student is None:
+                return self.error(HTTPStatus.UNAUTHORIZED, "Nejdřív se přihlas ke svému účtu.")
+            # Panely sdílí cookie: starý panel by jinak uložil kód jednoho žáka pod účet druhého.
+            if data.get("nick", student["nick"]) != student["nick"]:
+                return self.error(HTTPStatus.UNAUTHORIZED, "V jiném panelu se přihlásil někdo jiný.")
             try:
                 store.save_progress(student["id"], data.get("task"), data.get("done"), data.get("code"))
             except KeyError:
@@ -1053,8 +1076,12 @@ def make_handler(store: Store, origins: set[str], dev: bool, web_dir: Path | Non
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128   # výchozích 5 nestačí, když se připojí celá třída naráz
+
+
 def build_server(host: str, port: int, store: Store, origins: set[str], dev: bool, web_dir: Path | None):
-    server = ThreadingHTTPServer((host, port), make_handler(store, origins, dev, web_dir))
+    server = Server((host, port), make_handler(store, origins, dev, web_dir))
     server.daemon_threads = True
     return server
 

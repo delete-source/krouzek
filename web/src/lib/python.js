@@ -1,6 +1,7 @@
-// Spouštění Pythonu přes Skulpt (načtený z CDN v index.html) a české rady k chybám.
+// Spouštění Pythonu přes Skulpt (načtený v main.js) a české rady k chybám.
 
-export const pythonReady = () => typeof Sk !== "undefined";
+// Bez standardní knihovny (druhý skript) by spadl i první import.
+export const pythonReady = () => typeof Sk !== "undefined" && !!Sk.builtinFiles;
 
 const readFile = (f) => {
   if (Sk.builtinFiles?.files[f] === undefined) throw new Error("Soubor nenalezen: " + f);

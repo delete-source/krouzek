@@ -30,8 +30,8 @@
   --fn: #2f63d6;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.16);
   --sel: #2563eb2e;
-  --font: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font: "Geist Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --side: 264px;
   color-scheme: light;
@@ -126,6 +126,15 @@ button {
 }
 svg {
   flex: none;
+}
+/* Písmo umí i 700, tučné texty mají zůstat na 600. */
+b,
+strong,
+th,
+h1,
+h2,
+h3 {
+  font-weight: 600;
 }
 code,
 pre,

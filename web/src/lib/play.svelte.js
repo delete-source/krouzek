@@ -1,8 +1,10 @@
 // Playground: otevřený úkol, kód, výstup konzole a spouštění programu.
 import { api } from "./api.js";
 import { store } from "./text.js";
-import { app, done, setDone, nextTask, topicOfTask } from "./state.svelte.js";
-import { pythonReady, runPython, pyErrorInfo, hintFor, errorReport } from "./python.js";
+import { app, done, saves, setDone, nextTask, topicOfTask } from "./state.svelte.js";
+import { missingParts } from "./check.js";
+import { OUT_MAX, trimOutput } from "./output.js";
+import { pythonReady, runPython, compileError, pyErrorInfo, hintFor, errorReport } from "./python.js";
 
 export const play = $state({
   open: false,
@@ -12,11 +14,11 @@ export const play = $state({
   running: false,
   turtle: false, // ukázat plátno želvy
   runErr: null, // chyba z posledního běhu pro vlnku v editoru: { line, kind, text }
-  saveErr: false, // kód úkolu se nepodařilo uložit na server
 });
 
 let lastFocus = null,
   stopRequested = false,
+  abandoned = false, // běžící program patří k něčemu, co už žák zavřel: nesmí nic vypsat
   pendingInput = null;
 
 // ---------- otevření a úkoly ----------
@@ -36,11 +38,25 @@ export function closePlay() {
 // Volné hraní (Playground, Zkusit, Spojení): případný úkol nejdřív opustit.
 export function openFree(src) {
   if (play.task) leaveTask();
+  else if (typeof src === "string" && play.running) {
+    abandonRun();
+    play.out = [];
+  }
   openPlay(src);
+}
+
+// Dva programy naráz Skulpt neumí: running zůstane zapnuté, dokud se starý opravdu nezastaví.
+function abandonRun() {
+  if (play.running) {
+    abandoned = true;
+    stop();
+  }
+  play.turtle = false;
 }
 
 // Každý úkol má vlastní kód: u žáka na serveru, u učitele v prohlížeči.
 export function openTask(x) {
+  abandonRun();
   play.task = x;
   play.code =
     (app.student ? app.taskCode[x.id] : store.get("krouzek-task-" + x.id)) ??
@@ -58,54 +74,32 @@ export function openTask(x) {
 }
 
 function leaveTask() {
-  pushCode();
+  abandonRun();
+  saves.flush();
   play.task = null;
   play.code = store.get("krouzek-code") ?? "";
   play.out = [];
 }
 
 // ---------- ukládání kódu ----------
-let codeTimer = 0,
-  codeDirty = null;
-
 export function setCode(v) {
   play.code = v;
   play.runErr = null;
   const x = play.task;
   if (x && app.student) {
     app.taskCode[x.id] = v;
-    codeDirty = x.id;
-    clearTimeout(codeTimer);
-    codeTimer = setTimeout(pushCode, 1000);
+    saves.set(x.id, v);
     return;
   }
   store.set(x ? "krouzek-task-" + x.id : "krouzek-code", v);
 }
 
-export function pushCode(keepalive = false) {
-  clearTimeout(codeTimer);
-  const id = codeDirty;
-  if (!id || !app.student) return;
-  codeDirty = null;
-  fetch("/api/progress", {
-    method: "POST",
-    keepalive,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ task: id, code: app.taskCode[id] }),
-  })
-    .then((r) => {
-      if (!r.ok) throw 0;
-      play.saveErr = false;
-    })
-    .catch(() => {
-      codeDirty = codeDirty || id;
-      play.saveErr = true;
-    });
-}
-addEventListener("pagehide", () => pushCode(true));
+addEventListener("pagehide", () => saves.leave());
 
 export async function logoutStudent() {
-  pushCode(true);
+  await saves.flush();
+  if (Object.keys(saves.pending()).length && !confirm("Kód některého úkolu se nepodařilo uložit. Odhlásit i tak?"))
+    return;
   try {
     await api("/api/account/logout");
   } catch {}
@@ -115,11 +109,14 @@ export async function logoutStudent() {
 // ---------- konzole ----------
 // Položky: { t: "text", text, cls } | { t: "input", resolve } | { t: "error", ...errorReport }
 //          | { t: "result", ok, text, next } | { t: "got", text }
+let outSize = 0; // po vymazání výpisu vyjde větší, trimOutput ho pak opraví
 export function write(text, cls = "") {
   const last = play.out[play.out.length - 1];
   if (last?.t === "text" && last.cls === cls)
     last.text += text; // print po znacích nesmí vyrobit tisíce položek
   else play.out.push({ t: "text", text, cls });
+  outSize += text.length;
+  if (outSize > OUT_MAX * 1.25) outSize = trimOutput(play.out); // ne po každém print, to by brzdilo
 }
 export const clearOut = () => (play.out = []);
 const report = (item) => play.out.push(item);
@@ -127,6 +124,7 @@ const report = (item) => play.out.push(item);
 // Čeká na odpověď z pole v konzoli. Pole zmizí a odpověď zůstane ve výpisu.
 let inputSeq = 0;
 function askInput(prompt) {
+  if (stopRequested) return new Promise(() => {}); // program se tady zastaví, nové pole už nepřidávat
   if (prompt) write(prompt);
   return new Promise((resolve) => {
     const id = ++inputSeq;
@@ -163,11 +161,12 @@ export function run() {
   play.turtle = /\bturtle\b/.test(src);
   Sk.TurtleGraphics = { target: "turtle", width: 600, height: 400 };
   play.running = true;
-  stopRequested = false;
-  runPython(src, { output: (t) => write(t), input: askInput, stopped: () => stopRequested })
+  stopRequested = abandoned = false;
+  runPython(src, { output: (t) => abandoned || write(t), input: askInput, stopped: () => stopRequested })
     .then(
-      () => write("\nHotovo\n", "done"),
+      () => abandoned || write("\nHotovo\n", "done"),
       (err) => {
+        if (abandoned) return;
         if (stopRequested) {
           write("\nZastaveno\n", "err");
           return;
@@ -223,10 +222,17 @@ export async function verify() {
   // Komentáře se nepočítají: šablona úkolu v nich má zadání (např. „pomocí for“).
   const bare = src.replace(/#.*$/gm, "");
   if (!bare.trim()) return fail("Program je zatím prázdný. Napiš kód a pak zmáčkni Ověřit.");
-  const missing = (chk.code || []).filter((part) => !bare.includes(part));
+  const missing = missingParts(bare, chk.code || []);
   if (missing.length) return fail(`V programu chybí ${missing.join(", ")}. Úkol to chce použít.`);
+  // Program se želvou se při ověření nespouští, musí být aspoň správně zapsaný.
+  const syntax = chk.run === false ? compileError(src) : null;
+  if (syntax) {
+    fail("Program má chybu v zápisu:");
+    report({ t: "error", ...errorReport(syntax, src) });
+    return markRunError(syntax);
+  }
   play.running = true;
-  stopRequested = false;
+  stopRequested = abandoned = false;
   let failed = false;
   try {
     const cases = chk.run === false ? [] : chk.cases;
@@ -236,7 +242,9 @@ export async function verify() {
       let text;
       try {
         text = await runQuiet(src, c.in);
+        if (abandoned) return;
       } catch (err) {
+        if (abandoned) return;
         failed = true;
         const { msg } = pyErrorInfo(err);
         if (stopRequested) fail("Ověřování jsi zastavil.");
@@ -262,7 +270,8 @@ export async function verify() {
       }
       failed = true;
       fail(`${label} neprošel. Porovnej výstup se zadáním úkolu a zkus to znovu.`);
-      report({ t: "got", text: text.trim() ? text.trimEnd() : "(nic)" });
+      const got = text.trimEnd();
+      report({ t: "got", text: got.length > OUT_MAX ? "…" + got.slice(-OUT_MAX) : got || "(nic)" });
       break;
     }
   } finally {

@@ -14,7 +14,7 @@
   import AccountDialog from "./components/AccountDialog.svelte";
   import Stage from "./components/Stage.svelte";
   import Toast from "./components/Toast.svelte";
-  import { app, loadError, loadSafely, loadProgress, refreshMe, route } from "./lib/state.svelte.js";
+  import { app, loadError, loadSafely, route } from "./lib/state.svelte.js";
   import { play, openFree, closePlay } from "./lib/play.svelte.js";
   import { stage, closeStage } from "./lib/quiz.svelte.js";
   import { store } from "./lib/text.js";
@@ -80,10 +80,7 @@
     login.open();
   }
 
-  refreshMe()
-    .then(loadProgress)
-    .catch(() => {})
-    .finally(loadSafely);
+  loadSafely();
 </script>
 
 <svelte:window {onkeydown} {onhashchange} />

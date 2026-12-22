@@ -68,6 +68,20 @@ class ServerBase(unittest.TestCase):
 
 
 class ServerTest(ServerBase):
+    def test_accept_queue_fits_whole_class(self):
+        self.assertEqual(self.server.request_queue_size, 128)
+
+    def test_rejected_post_does_not_break_next_request(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        headers = {"Content-Type": "application/json", "Origin": ORIGIN}
+        c.request("POST", "/api/admin/attendance", body=b'{"action": "mark"}', headers=headers)
+        r = c.getresponse()
+        r.read()
+        self.assertEqual(r.status, 401)
+        c.request("GET", "/api/account/me")
+        self.assertEqual(c.getresponse().status, 200)
+        c.close()
+
     def test_content_needs_login(self):
         for path in ("/api/topics", "/api/board", "/api/progress", "/api/events"):
             self.assertEqual(self.req("GET", path)[0], 401, path)
@@ -326,6 +340,71 @@ class AccountTest(QuizBase):
         self.register("Eva  Nová", "5678")                       # mezery se při registraci slijí
         self.assertEqual(login("eva  nová", "5678")[0], 200)     # a stejně i při přihlášení
 
+    def test_parallel_guesses_count_one_by_one(self):
+        self.register("Eva", "1234")
+        barrier, results = threading.Barrier(20), []
+
+        def slow_check(password, record):
+            time.sleep(0.1)          # ať se pokusy opravdu potkají
+            return False
+
+        def guess(i):
+            barrier.wait()
+            try:
+                self.store.login("Eva", f"{i:04}")
+            except ValueError as e:
+                results.append(type(e))
+
+        with mock.patch("app.check_password", slow_check):
+            threads = [threading.Thread(target=guess, args=(i,)) for i in range(20)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual(results.count(ValueError), 1)          # ověřil se jediný pokus
+        self.assertEqual(results.count(app.TooSoon), 19)
+        self.assertEqual(self.store.backoff["eva"][0], 1)
+
+    def test_reset_or_delete_during_login_wins(self):
+        self.register("Eva", "1234")
+        for action, data in (("reset", {"secret": "5678"}), ("delete", {})):
+            old = "1234" if action == "reset" else "5678"
+
+            def check(password, record):
+                self.store.account_admin(action, "Eva", data)    # učitel zasáhne uprostřed ověřování
+                return password == old
+
+            with self.subTest(action), mock.patch("app.check_password", check), self.assertRaises(ValueError):
+                self.store.login("Eva", old)
+            self.store.backoff.clear()
+
+    def test_deleted_account_writes_nothing(self):
+        self.store.set_unlocked("op", True)
+        self.register("Eva")
+        student = {"id": self.store.accounts["eva"]["id"], "nick": "Eva"}
+        self.admin("open", self.teacher)
+        self.store.account_admin("delete", "Eva", {})
+        with self.assertRaises(ValueError):
+            self.store.quiz_join("q1", student)
+        with self.assertRaises(ValueError):
+            self.store.save_progress(student["id"], next(iter(self.store.task_ids)), True, None)
+        self.assertFalse(self.store._progress_path(student["id"]).exists())
+
+    def test_backoff_grows_and_success_clears_it(self):
+        self.register("Eva", "1234")
+        now = time.time()
+        with mock.patch("app.time.time", lambda: now):
+            for wait in (1, 2, 4, 8, 16, 32, 60, 60):
+                with self.assertRaises(ValueError) as e:
+                    self.store.login("Eva", "0000")
+                self.assertNotIsInstance(e.exception, app.TooSoon)
+                self.assertEqual(self.store.backoff["eva"][1], now + wait)
+                with self.assertRaises(app.TooSoon):
+                    self.store.login("Eva", "1234")
+                now += wait
+            self.store.login("Eva", "1234")
+        self.assertNotIn("eva", self.store.backoff)
+
     def test_forged_token_and_reset(self):
         admin = self.login()
         eva = self.register("Eva")
@@ -351,7 +430,7 @@ class AccountTest(QuizBase):
 
         # Hrát znovu nahradí starou hru, body se nesčítají.
         self.admin("close", admin)
-        self.play(admin, [cyril, eva], [[1, 0], [0, 1]])
+        self.play(admin, [cyril, eva], [[1, 0], [0, 0]])
         rows = {r["nick"]: r for r in self.board()}
         self.assertEqual(rows["Cyril"]["points"], 4)
         self.assertEqual(rows["Adam"]["points"], 0)
@@ -376,6 +455,43 @@ class AccountTest(QuizBase):
         self.assertNotIn("Bára", [r["nick"] for r in self.board()])
         self.assertNotIn("secret", json.dumps(self.board()))
 
+    def test_no_medal_for_zero_points(self):
+        self.store.set_unlocked("op", True)
+        eva, adam = self.register("Eva"), self.register("Adam")
+        self.play(self.teacher, [eva, adam], [[1, 0], [0, 1]])
+        rows = {r["nick"]: r for r in self.board()}
+        self.assertEqual([b["kind"] for b in rows["Eva"]["badges"]], ["gold"])
+        self.assertEqual([b["kind"] for b in rows["Adam"]["badges"]], ["done"])
+
+    def test_deleted_account_is_anonymised_in_results(self):
+        self.store.set_unlocked("op", True)
+        eva, adam = self.register("Eva"), self.register("Adam")
+        path = self.store.results_path
+        self.play(self.teacher, [eva, adam], [[1, 1], [0, 1]])
+        card = next(t for t in self.req("GET", "/api/topics", cookie=adam)[1]["topics"] if t["id"] == "op")["quizzes"][0]
+        self.assertEqual(set(card["winner"]), {"name", "score"})     # id účtu žákům nepatří
+
+        # Účet smazaný uprostřed další hry se nesmí zapsat ani do jejích výsledků.
+        self.admin("open", self.teacher)
+        self.join(eva)
+        self.join(adam)
+        self.admin("start", self.teacher)
+        delete = lambda nick: self.req("POST", "/api/admin/account", {"action": "delete", "nick": nick}, cookie=self.teacher)[0]
+        before = json.loads(path.read_text())["q1"][0]["players"]
+        self.assertEqual(delete("Eva"), 200)
+        after = json.loads(path.read_text())["q1"][0]["players"]
+        self.assertEqual(after, [before[0] | {"name": "smazaný účet", "account": None}, before[1]])   # místa zůstala
+        self.assertEqual([b["kind"] for b in self.board()[0]["badges"]], ["silver"])
+        for _ in range(4):
+            self.admin("next", self.teacher)
+        self.assertEqual(self.state()["phase"], "podium")
+        self.assertNotIn("Eva", path.read_text())
+
+        self.register("Bára")                                        # nikdy nehrála: výsledky se nepřepisují
+        with mock.patch("app.write_json_atomic", wraps=app.write_json_atomic) as write:
+            self.assertEqual(delete("Bára"), 200)
+        self.assertNotIn(path, [c.args[0] for c in write.call_args_list])
+
     def test_progress(self):
         admin = self.login()
         eva, adam = self.register("Eva"), self.register("Adam")
@@ -398,7 +514,9 @@ class AccountTest(QuizBase):
         self.assertEqual(view["sections"], [{"id": "b", "title": "B", "count": 1}])   # jen sekce s úkoly
         self.assertEqual(view["students"], [{"nick": "Adam", "done": [0]}, {"nick": "Eva", "done": [1]}])
         self.assertNotIn("Ahoj", json.dumps(view))
-        self.assertEqual(save(eva, task="t1", done=False), 200)
+        self.assertEqual(save(adam, nick="Eva", task="t1", code="kód Evy"), 401)   # starý panel jiného žáka
+        self.assertEqual(get(adam)["code"], {})
+        self.assertEqual(save(eva, nick="Eva", task="t1", done=False), 200)
         self.assertEqual(get(eva)["done"], [])
         self.req("POST", "/api/admin/account", {"action": "delete", "nick": "Eva"}, cookie=admin)
         self.assertEqual(list((Path(self.tmp.name) / "data" / "progress").iterdir()), [])
@@ -459,13 +577,21 @@ def run_task(src, inputs):
     return out.getvalue()
 
 
+KEYWORDS = {"for", "if", "elif", "while", "break", "return"}
+
+
 def check_problem(src, check):
-    """Stejná pravidla jako verify() ve web/index.html; vrací None, když program projde."""
+    """Stejná pravidla jako verify() ve web/src/lib/play.svelte.js; vrací None, když program projde."""
     bare = re.sub(r"#.*$", "", src, flags=re.M)
     for part in check.get("code", []):
-        if part not in bare:
+        # Klíčové slovo musí být celé slovo: „for“ je i ve „forward“.
+        if not (re.search(rf"\b{part}\b", bare) if part in KEYWORDS else part in bare):
             return f"chybí v kódu {part}"
-    if check.get("run") is False:
+    if check.get("run") is False:   # želva se nespouští, ale kód musí jít aspoň přeložit
+        try:
+            compile(src, "<program>", "exec")
+        except SyntaxError as e:
+            return f"chyba {e!r}"
         return None
     for case in check["cases"]:
         try:
@@ -497,6 +623,13 @@ class ContentTest(unittest.TestCase):
                     random.seed(seed)
                     with self.subTest(task=task["id"], seed=seed):
                         self.assertIsNone(check_problem(task["solution"], task["check"]))
+
+    def test_keyword_is_whole_word_and_turtle_code_compiles(self):
+        check = next(x for t in self.content["topics"] for x in t.get("tasks", []) if x["id"] == "ctverec")["check"]
+        self.assertEqual(check_problem("import turtle\nturtle.forward(100)", check), "chybí v kódu for")
+        self.assertIsNotNone(check_problem("turtle forward (((", check))
+        self.assertIn("SyntaxError", check_problem("import turtle\nfor i in range(4) turtle.forward(", {"run": False, "code": ["for"]}) or "")
+        self.assertIsNone(check_problem("turtle.pencolor('red')", {"run": False, "code": ["color"]}))   # ostatní části stačí jako kus textu
 
     def test_task_template_alone_fails(self):
         for topic in self.content["topics"]:

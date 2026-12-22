@@ -3,7 +3,7 @@
   import Editor from "./Editor.svelte";
   import Console from "./Console.svelte";
   import { inline } from "../lib/text.js";
-  import { done } from "../lib/state.svelte.js";
+  import { app, done } from "../lib/state.svelte.js";
   import { play, closePlay, run, stop, verify, clearOut } from "../lib/play.svelte.js";
 
   let editor = $state();
@@ -34,7 +34,7 @@
   {#if x}
     <div class="task-bar">
       <span>Úkol: <b>{x.title}</b></span>
-      {#if play.saveErr}<em class="save-err">Neuloženo, zkouším znovu</em>{/if}
+      {#if app.saveErr}<em class="save-err">{app.saveErr}</em>{/if}
       {#if isDone}<span class="done-mark"><Icon name="check" />Splněno</span>{/if}
       {#if x.check}
         <button
