@@ -106,6 +106,6 @@ sudo systemctl enable --now krouzek-backup.timer
 
 Obnova: zastavit službu, rozbalit archiv do `/var/lib` a službu znovu spustit.
 
-## Licence použitých částí
+## Licence
 
-Skulpt je pod licencí MIT, písma [Geist a Geist Mono](https://vercel.com/font) pod OFL 1.1. Úplné texty jsou po sestavení v `web/dist/license.md`.
+Kód i obsah kurzu jsou pod licencí [MIT](LICENSE). Skulpt je pod licencí MIT, písma [Geist a Geist Mono](https://vercel.com/font) pod OFL 1.1. Úplné texty jsou po sestavení v `web/dist/license.md`.
