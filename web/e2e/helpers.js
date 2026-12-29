@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test as base } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 
 export const PORT = 8821; // jiný než vývojový server (8765) a Vite (5173)
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -14,12 +14,15 @@ export const content = JSON.parse(readFileSync(new URL("../../server/content.jso
 export const test = base.extend({
   newPerson: async ({ browser }, use) => {
     const contexts = [];
+    const blocked = [];
     await use(async () => {
       const context = await browser.newContext();
       contexts.push(context);
+      context.on("console", (m) => m.text().includes("Content Security Policy") && blocked.push(m.text()));
       return context.newPage();
     });
     for (const context of contexts) await context.close();
+    expect(blocked, "Content-Security-Policy z nginx něco zablokovala").toEqual([]);
   },
 });
 
