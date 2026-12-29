@@ -152,21 +152,19 @@
 </script>
 
 {#snippet options(q, mode)}
-  {@const max = Math.max(1, ...(s.counts || [0]))}
+  {const max = $derived(Math.max(1, ...(s.counts || [0])))}
   <div
-    class="opts"
-    class:picked={mode !== "reveal" && picked}
-    class:over={mode !== "reveal" && over}
-    class:revealed={mode === "reveal"}
+    class={[
+      "opts",
+      { picked: mode !== "reveal" && picked, over: mode !== "reveal" && over, revealed: mode === "reveal" },
+    ]}
     role="group"
     aria-label={mode === "reveal" ? "Odpovědi a kolik jich kdo zvolil" : "Odpovědi"}
   >
     {#each q.options as o, i (i)}
-      {@const right = mode === "reveal" && i === s.answer}
+      {const right = $derived(mode === "reveal" && i === s.answer)}
       <button
-        class="opt"
-        class:sel={s.me?.answer === i}
-        class:right
+        class={["opt", { sel: s.me?.answer === i, right }]}
         disabled={mode !== "ask" || picked || over}
         aria-label="{KEYS[i]}: {o}{right ? ', správná odpověď' : ''}"
         onclick={() => answer(i)}
@@ -184,7 +182,7 @@
 
 {#snippet board(rows, from, gains)}
   {#each rows as p, k (p.name)}
-    <li class:me={s.me?.name === p.name} style:--i={k}>
+    <li class={{ me: s.me?.name === p.name }} style:--i={k}>
       <span class="rk">{from + k + 1}.</span><span class="nm">{p.name}</span><span class="plus">
         {gains && p.gain ? "+" + fmt(p.gain) : ""}
       </span><b>{fmt(p.score)}</b>
@@ -200,8 +198,7 @@
 {#if stage.id}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="stage"
-    class:screen={stage.mode === "screen"}
+    class={["stage", { screen: stage.mode === "screen" }]}
     role="dialog"
     aria-modal="true"
     aria-labelledby="stage-title"
@@ -221,7 +218,7 @@
       </span>
       <button class="btn btn-ghost" onclick={closeStage}>Zavřít</button>
     </div>
-    <div class="stage-timer" class:low hidden={!timerOn}>
+    <div class={["stage-timer", { low }]} hidden={!timerOn}>
       <i style:--p={s?.question ? left / (s.question.time * 1000) : 1}></i>
     </div>
     <div class="stage-body" tabindex="-1" bind:this={body}>
@@ -265,7 +262,7 @@
             <h1 class="st-h">Jsi ve hře, {s.me.name}</h1>
             <p class="st-p">Čekáme, až učitel hru spustí. Rychlá správná odpověď dává víc bodů.</p>
             <ul class="names">
-              {#each s.names as n (n)}<li class:me={n === s.me.name}>{n}</li>{/each}
+              {#each s.names as n (n)}<li class={{ me: n === s.me.name }}>{n}</li>{/each}
             </ul>
           </div>
         {:else if app.student}
@@ -291,7 +288,7 @@
         <div class="st">
           <div class="st-qhead">
             <h1 class="st-h">{@html inline(s.question.q)}</h1>
-            <div class="sec" class:low aria-hidden="true">{Math.ceil(left / 1000)}</div>
+            <div class={["sec", { low }]} aria-hidden="true">{Math.ceil(left / 1000)}</div>
           </div>
           {#if s.question.code}<div class="code"><pre><code>{@html highlight(s.question.code)}</code></pre></div>{/if}
           {@render options(s.question, !admin && s.me ? "ask" : "wait")}
@@ -343,9 +340,9 @@
             </p>{/if}
           <div class="podium">
             {#each [1, 0, 2] as i (i)}
-              {@const p = s.board[i]}
+              {const p = $derived(s.board[i])}
               {#if p}
-                <div class="pod p{i + 1}" class:me={s.me?.name === p.name}>
+                <div class={[`pod p${i + 1}`, { me: s.me?.name === p.name }]}>
                   <span class="pod-name"><Badge kind={MEDALS[i]} />{p.name}</span>
                   <span class="pod-score">{fmt(p.score)} bodů</span>
                   <div class="pod-block" aria-label="{i + 1}. místo">{i + 1}</div>

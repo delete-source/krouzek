@@ -30,7 +30,7 @@
               <tr>
                 <th scope="row" class="who">{r.nick}</th>
                 {#each r.done as n, i (i)}
-                  <td class:full={n && n === v.sections[i].count}>{n ? `${n}/${v.sections[i].count}` : "–"}</td>
+                  <td class={{ full: n && n === v.sections[i].count }}>{n ? `${n}/${v.sections[i].count}` : "–"}</td>
                 {/each}
                 <td class="sum">{r.done.reduce((a, n) => a + n, 0)}/{total}</td>
               </tr>

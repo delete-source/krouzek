@@ -3,6 +3,6 @@
   import { toastState } from "../lib/toast.svelte.js";
 </script>
 
-<div class="toast" class:on={toastState.on} role="status" aria-live="polite">
+<div class={["toast", { on: toastState.on }]} role="status" aria-live="polite">
   <Icon name="check" /><span>{toastState.text}</span>
 </div>

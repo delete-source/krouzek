@@ -24,7 +24,7 @@
     {#if item.t === "text"}
       <span class={item.cls}>{item.text}</span>
     {:else if item.t === "input"}
-      <input aria-label="Odpověď programu" use:focusOnMount onkeydown={(e) => answer(e, item)} />
+      <input aria-label="Odpověď programu" {@attach focusOnMount} onkeydown={(e) => answer(e, item)} />
     {:else if item.t === "error"}
       <span>
         <!-- prettier-ignore -->
@@ -32,11 +32,11 @@
         {#if item.hint}<span class="tip"><b>Co to znamená:</b> {item.hint}</span>{/if}
       </span>
     {:else if item.t === "result"}
-      <span class="result" class:ok={item.ok} class:no={!item.ok}>
+      <span class={["result", { ok: item.ok, no: !item.ok }]}>
         {item.text}
         {#if item.next}
-          {@const next = item.next}
-          <button class="btn btn-primary next-task" use:focusOnMount onclick={() => openTask(next)}>
+          {const next = $derived(item.next)}
+          <button class="btn btn-primary next-task" {@attach focusOnMount} onclick={() => openTask(next)}>
             Další úkol: {next.title}<Icon name="chev" />
           </button>
         {/if}

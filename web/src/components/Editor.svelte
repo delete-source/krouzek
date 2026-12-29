@@ -406,7 +406,7 @@
       <li class="ac-help" role="presentation">Tab vloží · Esc zavře</li>
     </ul>
     {#if tip}
-      <div class="sq-tip" class:up={tip.up} role="tooltip" style:left="{tip.left}px" style:top="{tip.top}px">
+      <div class={["sq-tip", { up: tip.up }]} role="tooltip" style:left="{tip.left}px" style:top="{tip.top}px">
         {#each tip.items as f, i (i)}<p class={f.kind}>{f.text}</p>{/each}
       </div>
     {/if}

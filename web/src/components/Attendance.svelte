@@ -182,7 +182,7 @@
               <th class="who" scope="col">Žák</th>
               <th class="acc" scope="col">Účet</th>
               {#each v.dates as d (d)}
-                <th scope="col" class:today={d === v.today}>
+                <th scope="col" class={{ today: d === v.today }}>
                   {weekday(d)}<b>{dayLabel(d)}</b>
                   <button
                     class="att-x"
@@ -199,7 +199,7 @@
           </thead>
           <tbody>
             {#each v.students as s (s.id)}
-              {@const y = age(s.born, v.today)}
+              {const y = $derived(age(s.born, v.today))}
               <tr>
                 <th scope="row" class="who">
                   <div class="att-name">
@@ -228,12 +228,11 @@
                   </select>
                 </td>
                 {#each v.dates as d (d)}
-                  {@const st = mark(s, d)}
-                  {@const sug = suggested(s, d)}
-                  <td class:today={d === v.today}>
+                  {const st = $derived(mark(s, d))}
+                  {const sug = $derived(suggested(s, d))}
+                  <td class={{ today: d === v.today }}>
                     <button
-                      class="att-c"
-                      class:sug
+                      class={["att-c", { sug }]}
                       data-state={st || undefined}
                       aria-label="{s.name}, {dayLabel(d)}: {st ? ATT[st][1] : sug ? 'návrh přítomen' : 'nezapsáno'}"
                       title={sug ? "Byl ten den přihlášený na webu" : ""}

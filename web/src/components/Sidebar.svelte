@@ -28,17 +28,15 @@
 </script>
 
 {#snippet item(t, first)}
-  <li class:locked={!t.unlocked} class:fresh={app.fresh.includes(t.id)} class:nav-board={first}>
+  <li class={{ locked: !t.unlocked, fresh: app.fresh.includes(t.id), "nav-board": first }}>
     <a href="#{t.id}" aria-current={t.id === app.current ? "page" : undefined}>
       <span class="ico">
         {#if t.unlocked}<span class="dot"></span>{:else}<Icon name="lock" />{/if}
       </span>{t.title}
       {#if t.unlocked && t.tasks?.length && !admin}
-        {@const n = count(t)}
+        {const n = $derived(count(t))}
         <span
-          class="count"
-          class:full={n === t.tasks.length}
-          class:flash={app.flash === t.id}
+          class={["count", { full: n === t.tasks.length, flash: app.flash === t.id }]}
           aria-label="Hotovo {n} z {t.tasks.length}"
         >
           {n}/{t.tasks.length}
@@ -58,14 +56,14 @@
 {/snippet}
 
 {#snippet page(id, icon, title, first)}
-  <li class:nav-board={first}>
+  <li class={{ "nav-board": first }}>
     <a href="#{id}" aria-current={app.current === id ? "page" : undefined}>
       <span class="ico"><Icon name={icon} /></span>{title}
     </a>
   </li>
 {/snippet}
 
-<nav class="side" class:on={app.sideOpen} id="side" aria-label="Sekce" bind:this={side}>
+<nav class={["side", { on: app.sideOpen }]} id="side" aria-label="Sekce" bind:this={side}>
   {#if next}
     <button class="cont" onclick={cont}><small>Pokračovat</small>{next.title}</button>
   {/if}

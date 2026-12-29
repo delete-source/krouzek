@@ -158,8 +158,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-  class="scrim"
-  class:on={play.open || app.sideOpen}
+  class={["scrim", { on: play.open || app.sideOpen }]}
   onclick={() => {
     closePlay();
     app.sideOpen = false;

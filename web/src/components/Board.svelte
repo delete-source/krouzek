@@ -82,9 +82,9 @@
     {#if b.rows.length}
       <ol class="ranks" aria-label="Pořadí žáků">
         {#each b.rows as r, i (r.nick)}
-          {@const p = place(r)}
-          {@const isOpen = open.has(r.nick)}
-          <li class:me={r.nick === app.student}>
+          {const p = $derived(place(r))}
+          {const isOpen = $derived(open.has(r.nick))}
+          <li class={{ me: r.nick === app.student }}>
             <button class="rank-row" aria-expanded={isOpen} aria-controls="rk-{i}" onclick={() => toggle(r.nick)}>
               <span class="rk {r.points && p <= 3 ? 'p' + p : ''}">{r.points ? p + "." : "–"}</span>
               <span class="nm">
