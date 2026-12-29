@@ -15,8 +15,7 @@
 </script>
 
 <aside
-  class="notes"
-  class:on={app.notesOpen && app.data?.admin}
+  class={["notes", { on: app.notesOpen && app.data?.admin }]}
   id="notes"
   aria-label="Poznámky pro učitele"
   aria-hidden={!app.notesOpen}

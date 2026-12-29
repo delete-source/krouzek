@@ -18,7 +18,7 @@
   });
 </script>
 
-<section class="play" class:on={play.open} aria-label="Playground" aria-hidden={!play.open}>
+<section class={["play", { on: play.open }]} aria-label="Playground" aria-hidden={!play.open}>
   <div class="play-head">
     <div class="play-title">Playground</div>
     <button class="btn" aria-label="Zastavit" disabled={!play.running} onclick={stop}>
@@ -38,8 +38,7 @@
       {#if isDone}<span class="done-mark"><Icon name="check" />Splněno</span>{/if}
       {#if x.check}
         <button
-          class="btn"
-          class:btn-primary={!isDone}
+          class={["btn", { "btn-primary": !isDone }]}
           title="Ctrl+Shift+Enter"
           disabled={play.running}
           onclick={verify}

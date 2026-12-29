@@ -76,7 +76,7 @@
 </script>
 
 {#if shown}
-  <div class="gate" class:unlocked class:opening role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class={["gate", { unlocked, opening }]} role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <div class="gate-box">
       <svg class="lock" viewBox="0 0 64 64" aria-hidden="true">
         <path
@@ -135,8 +135,7 @@
           {/if}
           {#if reg && kind === "pin"}
             <input
-              class="field"
-              class:bad
+              class={["field", { bad }]}
               bind:this={secretEl}
               bind:value={secret}
               type="password"
@@ -150,8 +149,7 @@
             />
           {:else if reg}
             <input
-              class="field"
-              class:bad
+              class={["field", { bad }]}
               bind:this={secretEl}
               bind:value={secret}
               type="password"
@@ -163,8 +161,7 @@
             />
           {:else}
             <input
-              class="field"
-              class:bad
+              class={["field", { bad }]}
               bind:this={secretEl}
               bind:value={secret}
               type="password"

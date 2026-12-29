@@ -122,8 +122,8 @@
       <p class="sub">Od nejlehčího. Splníš je tlačítkem Ověřit v Playgroundu.</p>
       <ol class="exs">
         {#each tasks as x (x.id)}
-          {@const isDone = done.has(x.id)}
-          <li class="ex" class:done={isDone} id="u-{x.id}">
+          {const isDone = $derived(done.has(x.id))}
+          <li class={["ex", { done: isDone }]} id="u-{x.id}">
             {#if x.check}
               <span
                 class="check"
@@ -210,10 +210,10 @@
     <h2>Na této stránce</h2>
     <ul>
       {#each t.atoms as a (a.id)}
-        <li><a href="#a-{a.id}" class:on={spyOn === "a-" + a.id}>{a.title}</a></li>
+        <li><a href="#a-{a.id}" class={{ on: spyOn === "a-" + a.id }}>{a.title}</a></li>
       {/each}
-      {#if tasks.length}<li><a href="#ukoly-{t.id}" class:on={spyOn === "ukoly-" + t.id}>Úkoly</a></li>{/if}
-      {#if combos.length}<li><a href="#spojeni-{t.id}" class:on={spyOn === "spojeni-" + t.id}>Spojení</a></li>{/if}
+      {#if tasks.length}<li><a href="#ukoly-{t.id}" class={{ on: spyOn === "ukoly-" + t.id }}>Úkoly</a></li>{/if}
+      {#if combos.length}<li><a href="#spojeni-{t.id}" class={{ on: spyOn === "spojeni-" + t.id }}>Spojení</a></li>{/if}
     </ul>
   </aside>
 {/if}
